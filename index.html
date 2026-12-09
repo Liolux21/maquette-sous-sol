@@ -196,8 +196,7 @@ const MODEL = {
     { id:'ouest',  x0:-20, x1:0,    z0:0,   z1:932 },
     { id:'est',    x0:989, x1:1009, z0:0,   z1:932 },
     { id:'garage-cave2', x0:309, x1:329, z0:0, z1:932, openings:[
-        // ancienne porte (190 → 270) murée
-        {from:555, to:645, h:205} ] },
+        {from:190, to:270, h:204, porte:'porte', cote:'est'} ] },   // porte remise ; l'ouverture près des pellets (555 → 645) est murée
     // cloison du local technique : plaques de plâtre sur ossature (10 cm), depuis le mur gauche,
     // assez longue pour masquer la cuve (qui va jusqu'à 1,75 m) ; passage libre de 1,24 m côté cave 2
     { id:'local-technique', x0:0, x1:185, z0:772, z1:782, mat:'murBlanc' },
@@ -365,7 +364,7 @@ const ITEM_LABELS = [
   { t:'Tableau en liège', p:[820,206,15] },
   { t:'Table de travail', p:[155,95,420] },
   { t:'Rangements', p:[20,206,650] },
-  { t:'Panneau perforé', p:[305,196,360], gauche:true },
+  { t:'Panneau perforé', p:[305,196,430], gauche:true },
   { t:'Coffre de toit sur support bois', p:[379,236,815] },
   { t:'Palettes de pellets', p:[381,72,760] },
   { t:'Ballon Vitocell 100-V 300 L', p:[37,182,896], si:'pac' },
@@ -727,8 +726,8 @@ function atelier(g){
   [7,52,97,142].forEach((y,i)=>{ for (let k=0;k<3;k++){ const z=568+k*57; g.box(4,36,y,y+26,z,z+48,boites[(i+k)%5]); } });
   for (let k=0;k<4;k++) g.cyl('z',[20,191+(k%2)*6,570+k*40],3+(k%2),30,'blanc',10);  // rouleaux de papier
   // panneau perforé au mur côté cave 2
-  g.box(306,309,100,190,250,470,'pegboard');
-  for (const [z,y,m] of [[280,160,'metal'],[310,150,'peinture2'],[340,165,'gris'],[380,140,'peinture4'],[420,160,'metal']]) g.box(302,306,y-12,y,z-3,z+3,m);
+  g.box(306,309,100,190,320,540,'pegboard');                                        // décalé pour laisser la place à la porte
+  for (const [z,y,m] of [[350,160,'metal'],[380,150,'peinture2'],[410,165,'gris'],[450,140,'peinture4'],[490,160,'metal']]) g.box(302,306,y-12,y,z-3,z+3,m);
   // tableaux aux murs
   cadreX(g,0,1,110,200,120,190,'artC');
   cadreX(g,0,1,225,285,130,180,'artD');
