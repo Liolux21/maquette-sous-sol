@@ -140,7 +140,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         <label><input type="checkbox" id="t-murs"> Murs à 1 m</label>
         <label><input type="checkbox" id="t-cotes" checked> Cotes</label>
         <label><input type="checkbox" id="t-etiq" checked> Étiquettes</label>
-        <label><input type="checkbox" id="t-plaques" checked> Plaques hydro</label>
+        <label><input type="checkbox" id="t-plaques" checked> Plaques de plâtre</label>
         <label><input type="checkbox" id="t-vmc" checked> VMC</label>
         <label><input type="checkbox" id="t-fp" checked> Faux plafond</label>
       </div>
@@ -158,7 +158,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
     <button type="button" class="tool" id="measure" aria-pressed="false" hidden>Mesurer une distance</button>
 
-    <p class="note">Cotes reprises du plan. <b>Hauteur sous plafond : 2,40 m</b> (12 rangs de parpaings). Les portes et les ouvertures sont placées d'après le plan et les photos.<br><br><b>Doublage cave 1</b> (du mur vers la pièce) : lame d'air 2 cm, ossature métal 10 cm avec PIR/PUR 6 cm, plaque hydro 12,5 mm. Murs peints en blanc. Décochez « Plaques hydro » pour voir l'ossature.<br><br><b>Faux plafond cave 1</b> : ossature T24, dalles 60×60, sous-face à 2,20 m (plénum de 20 cm pour la gaine de VMC).</p>
+    <p class="note">Cotes reprises du plan. <b>Hauteur sous plafond : 2,40 m</b> (12 rangs de parpaings). Les portes et les ouvertures sont placées d'après le plan et les photos.<br><br><b>Doublage cave 1</b> (du mur vers la pièce) : lame d'air 2 cm, ossature métal 10 cm avec PIR/PUR 6 cm, plaque hydro 12,5 mm. Murs peints en blanc. Décochez « Plaques de plâtre » pour voir l'ossature.<br><br><b>Sous l'escalier en bois</b> : habillage en pente sous les limons (tasseaux, PIR 5 cm, plaque de plâtre), joints mastiqués, étagères en dessous.<br><br><b>Faux plafond cave 1</b> : ossature T24, dalles 60×60, sous-face à 2,20 m (plénum de 20 cm pour la gaine de VMC).</p>
     </div>
   </div>
 
@@ -356,6 +356,9 @@ const ITEM_LABELS = [
   { t:'Pompe à eau', p:[16,170,490] },
   { t:'Cuve à mazout 1200 L', p:[95,178,880], si:'cuve' },
   { t:'Chevalet', p:[255,192,150] },
+  { t:'Habillage isolé sous l\'escalier', p:[600,190,160] },
+  { t:'Étagères', p:[637,112,200] },
+  { t:'Switch réseau', p:[638,198,208], gauche:true },
   { t:'Plan de travail', p:[945,96,260] },
   { t:'Grande table', p:[825,96,660] },
   { t:'Meuble à plans', p:[820,86,878] },
@@ -527,11 +530,16 @@ function buildScene(opts){
   g.box(v1.x0,v1.x1,0,yP,P.z0,P.z1,'carrelage');             // palier, partie maçonnée
   g.box(v1.x1,P.x1,yP-14,yP,P.z0,P.z1,'carrelage');          // palier au-dessus du renfoncement
   const v2 = E.volee2, n2 = E.contremarches-n1, g2 = (v2.zHaut-v2.zPalier)/(n2-1);
-  for (let j=1;j<n2;j++){                                  // volée 2 en bois, marches ouvertes
+  for (let j=1;j<n2;j++){                                  // volée 2 en bois : marches et contremarches
     const top = yP + j*r, zb = v2.zPalier+(j-1)*g2;
     g.box(v2.x0,v2.x1,top-4,top,zb-1,zb+g2+2,'bois');
-    for (const x of [v2.x0-3,v2.x1-2]) g.box(x,x+5,top-26,top-4,zb,zb+g2,'bois');   // limons
+    g.box(v2.x0,v2.x1,top-r,top-4,zb-1,zb+1,'bois');        // contremarche
   }
+  { // limons (à la française), parallèles à la ligne des nez de marche
+    const k=r/g2, cos=1/Math.hypot(1,k), yNez=z=>yP+r+k*(z-v2.zPalier), zA=v2.zPalier-4, zB=v2.zHaut+4;
+    for (const x of [v2.x0-3,v2.x1-2]) g.slope(x,x+5,zA,yNez(zA)-6,zB,yNez(zB)-6,28,'bois');
+  }
+  sousEscalier(g,opts.plaques);
   // --- coin évier / technique (cave 2), d'après les photos ---
   // table en aggloméré contre le mur gauche
   g.box(329,386,86,89,0,60,'agglo');                // plateau
@@ -631,6 +639,36 @@ function rangementCave2(g){
       g.box(x0+i*40+1+jx,x0+i*40+39+jx,y,y+11,z0+j*60+1+jz,z0+j*60+59+jz,'sac');
     }
   }
+}
+
+// Habillage isolé sous la volée en bois (renfoncement de la cave 2) et étagères en dessous.
+// Du dessous des limons vers la cave : 1,5 cm de jeu, tasseaux/fourrures 5 cm avec PIR entre, plaque de plâtre 12,5 mm.
+function sousEscalier(g,plaques){
+  const E=MODEL.escalier, H=MODEL.hauteur, r=(H+MODEL.dalle)/E.contremarches;
+  const n1=E.volee1.marches, yP=n1*r, v2=E.volee2, n2=E.contremarches-n1, g2=(v2.zHaut-v2.zPalier)/(n2-1);
+  const k=r/g2, cos=1/Math.hypot(1,k), off=d=>d/cos;
+  const yLimon = z => yP + r + k*(z - v2.zPalier) - 6 - off(14);       // dessous des limons
+  const z0=v2.zPalier, z1=v2.zHaut+5, xa=549, xb=657;
+  const couche = (d0,t,m,xl=xa,xr=xb,za=z0,zb=z1) => g.slope(xl,xr,za,yLimon(za)-off(d0+t/2),zb,yLimon(zb)-off(d0+t/2),t,m);
+  couche(1.5,5,'bois',xa,xa+4); couche(1.5,5,'bois',xb-4,xb);              // tasseaux vissés dans les murs
+  for (let z=z0+2; z<z1-4; z+=45) couche(1.5,5,'bois',xa+4,xb-4,z,z+4);     // fourrures
+  couche(1.7,4.6,'pir',xa+4,xb-4);                                          // PIR 5 cm
+  if (plaques) couche(6.5,1.25,'murBlanc');                                 // plaque de plâtre
+  // étagères sur crémaillères contre le mur côté cave 1 (40 cm de profondeur), sous la pente
+  const ySous = z => yLimon(z) - off(7.75);
+  for (const z of [118,168,216]) g.box(655.5,657,8,Math.min(200,ySous(z)-4),z-1,z+1,'metal');
+  for (const y of [30,70,110,150,190]){
+    const zmin = Math.max(z0+4, z0 + (y + 8 - ySous(z0))/k), zmax = 222;
+    if (zmax - zmin < 20) continue;
+    g.box(617,657,y-2,y,zmin,zmax,'chene');
+    for (const z of [118,168,216]) if (z > zmin && z < zmax) g.box(640,655.5,y-6,y-2,z-1,z+1,'metal');
+  }
+  // switch réseau descendu sur une étagère, câbles qui remontent par un seul passage étanche
+  g.box(626,650,190,194.5,198,218,'noir');                                  // sur l'étagère du haut
+  g.box(626,650,191,193,197.6,198,'vertFiltre');
+  const yc = ySous(208);
+  g.cyl('y',[634,194.5,208],1.6,yc-194.5,'noir',8); g.cyl('y',[640,194.5,210],1.2,yc-194.5,'noir',8);
+  g.cyl('y',[637,yc-1,209],5,1.5,'blanc',14);                               // passe-câble
 }
 
 // Plante en pot (pot en terre cuite, feuillage en volumes)
