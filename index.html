@@ -34,7 +34,7 @@ body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-
 .panel{position:absolute;top:16px;left:16px;width:288px;max-height:calc(100% - 32px);overflow:auto;
   background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:14px;
   box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(30,35,40,.08)}
-.panel h1{font-family:var(--font-display);font-weight:600;font-size:22px;letter-spacing:.01em;margin:0;line-height:1.1;text-wrap:balance}
+.panel h1{font-family:var(--font-display);font-weight:600;font-size:19px;letter-spacing:.01em;margin:0;line-height:1.1;text-wrap:balance}
 .panel .sub{margin:4px 0 0;color:var(--muted);font-size:13px}
 .label{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
@@ -186,8 +186,7 @@ const MODEL = {
     { id:'garage', nom:'Atelier d\'art', surface:'24 m²', x0:0,   x1:309, z0:0, z1:772, etiquette:[154,250] },
     { id:'local',  nom:'Local technique', surface:'4,6 m²', x0:0, x1:309, z0:782, z1:932, etiquette:[230,850] },
     { id:'cave2',  nom:'Cave 2', surface:'28 m²', x0:329, x1:657, z0:0, z1:932, etiquette:[493,560] },
-    { id:'cave1',  nom:'Salle de sport', surface:'18,7 m²', x0:677, x1:989, z0:0, z1:640, etiquette:[833,560] },
-    { id:'cave1b', nom:'Bureau', surface:'8 m²', x0:677, x1:989, z0:650, z1:932, etiquette:[760,890] },
+    { id:'cave1',  nom:'Atelier d\'art 2', surface:'27 m² après doublage', x0:677, x1:989, z0:0, z1:932, etiquette:[790,466] },
   ],
   // Murs : rectangles au sol. Ouvertures repérées le long du mur (from/to), h = hauteur de passage.
   // porte : 'baie' (baie vitrée coulissante), 'porte' (porte pleine), 'panneau' (contreplaqué), absent = passage libre
@@ -202,9 +201,6 @@ const MODEL = {
     // cloison du local technique : plaques de plâtre sur ossature (10 cm), depuis le mur gauche,
     // assez longue pour masquer la cuve (qui va jusqu'à 1,75 m) ; passage libre de 1,24 m côté cave 2
     { id:'local-technique', x0:0, x1:185, z0:772, z1:782, mat:'murBlanc' },
-    // cloison dans la cave 1, juste à droite du passage en entrant : plaques de plâtre peintes (10 cm), porte de 83 cm
-    { id:'cloison-cave1', x0:677, x1:975.75, z0:640, z1:650, mat:'murBlanc',
-      openings:[ {from:687, to:770, h:204, porte:'porte'} ] },
     { id:'cave2-cave1',  x0:657, x1:677, z0:0, z1:932, openings:[ {from:560, to:640, h:204} ] },
     { id:'escalier-g', x0:449, x1:459, z0:0, z1:222 },
     { id:'escalier-d-bas', x0:539, x1:549, z0:0, z1:88, h:106 },   // sous le palier
@@ -304,6 +300,8 @@ const MATS = {
   peinture1:{ color:[0.85,0.20,0.20] }, peinture2:{ color:[0.20,0.45,0.80] }, peinture3:{ color:[0.95,0.80,0.20] },
   peinture4:{ color:[0.25,0.65,0.35] }, peinture5:{ color:[0.60,0.30,0.70] },
   palette: { color:[0.80,0.65,0.45] },
+  tapisDecoupe:{ tex:'tapisDecoupe', tile:[40,40] },
+  liege:   { tex:'liege', tile:[60,60] },
   boite1:{ color:[0.85,0.55,0.55] }, boite2:{ color:[0.55,0.72,0.85] }, boite3:{ color:[0.92,0.85,0.55] },
   tapisYoga:{ color:[0.18,0.52,0.55] },
   miroir:  { color:[0.80,0.86,0.90], k:1.15 },
@@ -359,18 +357,15 @@ const ITEM_LABELS = [
   { t:'Pompe à eau', p:[16,170,490] },
   { t:'Cuve à mazout 1200 L', p:[95,178,880], si:'cuve' },
   { t:'Chevalet', p:[255,192,150] },
+  { t:'Plan de travail', p:[945,96,260] },
+  { t:'Grande table', p:[825,96,660] },
+  { t:'Meuble à plans', p:[820,86,878] },
+  { t:'Étagères', p:[697,206,180] },
+  { t:'Séchoir à toiles', p:[707,126,780] },
+  { t:'Tableau en liège', p:[820,206,15] },
   { t:'Table de travail', p:[155,95,420] },
   { t:'Rangements', p:[20,206,650] },
   { t:'Panneau perforé', p:[305,196,360], gauche:true },
-  { t:'Tapis de course', p:[925,140,130] },
-  { t:'Rameur', p:[718,70,150] },
-  { t:'Banc de musculation', p:[815,52,390] },
-  { t:'Haltères', p:[700,90,366] },
-  { t:'Miroir', p:[973,190,400], gauche:true },
-  { t:'Bureau d\'angle', p:[845,80,760] },
-  { t:'Fauteuil', p:[934,96,877] },
-  { t:'Télévision 55"', p:[686,176,836] },
-  { t:'Meuble TV', p:[718,58,880] },
   { t:'Coffre de toit sur support bois', p:[379,236,815] },
   { t:'Palettes de pellets', p:[381,72,760] },
   { t:'Ballon Vitocell 100-V 300 L', p:[37,182,896], si:'pac' },
@@ -381,7 +376,7 @@ const DIMS = [
   ['x', 1000, 0, 309, '309'], ['x', 1000, 329, 657, '328'], ['x', 1000, 677, 989, '312'],
   ['x', -70, 0, 309, '309'], ['x', -70, 329, 449, '120'], ['x', -70, 549, 657, '110'], ['x', -70, 677, 989, '312'],
   ['z', -75, 0, 932, '933'], ['z', 1065, 0, 932, '932'],
-  ['x', 860, 677, 975.75, '299'], ['z', 945, 13.25, 640, '627'], ['z', 945, 650, 918.75, '269'],   // cave 1 après doublage
+  ['x', 860, 677, 975.75, '299'], ['z', 945, 13.25, 918.75, '906'],   // cave 1 après doublage
 ];
 
 class Geo {
@@ -588,9 +583,8 @@ function buildScene(opts){
   }
   rangementCave2(g);
   if (MODEL.surprise) bonhomme(g);
-  bureau(g); decoBureau(g,Hc);
-  salleDeSport(g); decoSport(g);
   atelier(g);
+  atelier2(g);
 
   if (opts.chaufferie === 'cuve'){
     // cuve à mazout 1200 L, acier ovale debout, d'après la photo :
@@ -640,85 +634,6 @@ function rangementCave2(g){
   }
 }
 
-// Bureau dans la nouvelle pièce de la cave 1 (x 677 → 975,75, z 650 → 918,75 ; porte en haut à gauche)
-function bureau(g){
-  // bureau d'angle 160 × 140 cm, prof. 60, plateau chêne, piétement métal noir :
-  // plateau principal le long de la cloison, retour vers la pièce côté porte (tourné de 90° vers la gauche)
-  const yT = 74;
-  g.box(815,975.75,yT-2.5,yT,650,710,'chene');                      // plateau le long de la cloison
-  g.box(815,875,yT-2.5,yT,710,790,'chene');                         // retour vers l'intérieur de la pièce
-  for (const [x,z] of [[817,652],[969,652],[969,703],[817,783],[868,783]]) g.box(x,x+5,0,yT-2.5,z,z+5,'noir');
-  g.box(817,969,yT-10,yT-2.5,652,655,'noir');                       // ceinture arrière
-  // écran, clavier, souris
-  g.box(912,928,yT,yT+1,664,676,'noir'); g.box(918,922,yT+1,yT+14,668,672,'noir');
-  g.box(890,950,yT+12,yT+46,664,667,'noir'); g.box(892,948,yT+14,yT+44,667,667.4,'ecran');
-  g.box(898,942,yT,yT+1.5,686,700,'gris'); g.box(952,958,yT,yT+2,688,698,'gris');
-  // fauteuil de bureau, dans l'angle intérieur, tourné vers l'écran
-  const cx=920, cz=748;
-  g.box(cx-28,cx+28,3,7,cz-2,cz+2,'noir'); g.box(cx-2,cx+2,3,7,cz-28,cz+28,'noir');   // piétement en croix
-  for (const [dx,dz] of [[-27,0],[27,0],[0,-27],[0,27]]) g.cyl('y',[cx+dx,0,cz+dz],2.5,3,'gris',8);
-  g.cyl('y',[cx,7,cz],3,37,'metal',10);
-  g.box(cx-25,cx+25,44,52,cz-24,cz+24,'sombre');                    // assise
-  g.box(cx-22,cx+22,56,108,cz+22,cz+28,'sombre');                   // dossier
-  g.box(cx-2,cx+2,48,58,cz+20,cz+26,'noir');
-  for (const dx of [-27,23]) g.box(cx+dx,cx+dx+4,52,66,cz-14,cz+12,'noir');          // accoudoirs
-  // fauteuil de salon cuir cognac, tourné vers la télévision
-  const fx0=892.75, fx1=975.75, fz0=835.75, fz1=918.75;           // dos contre le mur de droite, accoudoir gauche contre le mur de façade
-  for (const [x,z] of [[fx0+4,fz0+4],[fx0+4,fz1-8],[fx1-8,fz0+4],[fx1-8,fz1-8]]) g.box(x,x+4,0,10,z,z+4,'bois');
-  g.box(fx0,fx1,10,40,fz0,fz1,'cognac');                             // caisse
-  g.box(fx0+2,fx1-20,40,49,fz0+15,fz1-15,'cognac');                 // coussin d'assise
-  g.box(fx1-20,fx1,40,92,fz0,fz1,'cognac');                         // dossier
-  g.box(fx0,fx1-20,40,64,fz0,fz0+15,'cognac'); g.box(fx0,fx1-20,40,64,fz1-15,fz1,'cognac');   // accoudoirs
-  // télévision 55" fixée au mur côté cave 2, face au fauteuil
-  const tz=836.5;                                                   // télévision : position inchangée
-  g.box(677.4,681,118,152,tz-20,tz+20,'noir');                       // support mural
-  g.box(681,685,100,171,tz-61.5,tz+61.5,'noir');
-  g.box(685,685.3,102,169,tz-59.5,tz+59.5,'ecran');
-  // meuble sous la télévision : 160 × 40 × 55 cm, chêne, 3 portes, sur pieds noirs
-  const mz0=tz-80, mz1=tz+80, mx0=677.4, mx1=717.4;
-  for (const [x,z] of [[mx0+3,mz0+3],[mx0+3,mz1-7],[mx1-7,mz0+3],[mx1-7,mz1-7]]) g.box(x,x+4,0,8,z,z+4,'noir');
-  g.box(mx0,mx1,8,55,mz0,mz1,'chene');
-  for (let i=1;i<3;i++) g.box(mx1,mx1+0.3,11,52,mz0+i*160/3-0.4,mz0+i*160/3+0.4,'sombre');   // séparation des portes
-  for (let i=0;i<3;i++){ const zc=mz0+(i+0.5)*160/3; g.box(mx1,mx1+2,45,47,zc-8,zc+8,'noir'); }  // poignées
-}
-
-// Salle de sport dans la partie nord de la cave 1 (x 677 → 975,75 ; z 13,25 → 640). Passage vers la cave 2 et porte du bureau laissés libres.
-function salleDeSport(g){
-  g.box(677,975.75,0,1,13.25,640,'dalleSport');                                     // sol caoutchouc 100 × 100
-  // tapis de course le long du mur de droite, face au mur du fond (≈ 180 × 80 cm)
-  g.box(887,963,1,26,40,75,'noir');                                                 // capot moteur
-  g.box(887,963,1,17,75,220,'noir'); g.box(895,955,17,18.5,78,216,'sombre');        // plateau et bande
-  g.box(887,895,17,20,75,220,'gris'); g.box(955,963,17,20,75,220,'gris');           // bords
-  for (const x of [888,957]) g.box(x,x+5,26,122,48,54,'gris');                      // montants
-  g.box(885,965,118,134,40,62,'noir'); g.box(905,945,122,132,61.8,62.2,'ecran');    // console
-  for (const x of [885,960]) g.box(x,x+5,104,109,50,112,'gris');                    // poignées
-  // rameur le long du mur côté cave 2, au fond
-  g.cyl('x',[700,36,52],24,34,'noir',24);                                           // carter du volant d'inertie
-  g.box(711,724,10,18,60,250,'gris');                                               // rail
-  g.box(704,731,0,10,240,252,'gris'); g.box(704,731,0,12,58,72,'gris');             // pieds
-  g.box(706,729,18,25,150,182,'sombre');                                            // siège
-  g.box(701,734,12,22,82,100,'noir');                                               // cale-pieds
-  g.box(716,719,36,92,46,50,'gris'); g.box(707,728,88,104,44,47,'ecran');           // moniteur
-  // banc de musculation au milieu
-  for (const z of [342,436]) g.box(803,827,0,36,z,z+6,'noir');
-  g.box(811,819,30,36,342,442,'noir');
-  g.box(800,830,36,45,330,452,'sombre');                                            // assise et dossier
-  // rack d'haltères contre le mur côté cave 2 (entre le rameur et le passage)
-  for (const z of [292,436]) g.box(681,686,0,78,z,z+4,'noir'); for (const z of [292,436]) g.box(716,721,0,62,z,z+4,'noir');
-  g.box(681,721,34,37,292,440,'noir'); g.box(681,721,66,69,292,440,'noir');
-  for (let i=0;i<5;i++){ const z=304+i*28; for (const y of [45,77]){
-    const r = 5+i*0.9 + (y>60?0:1.5);
-    g.cyl('x',[684,y,z],1.5,34,'metal',8);
-    g.cyl('x',[684,y,z],r,6,'noir',16); g.cyl('x',[712,y,z],r,6,'noir',16);
-  }}
-  for (const [x,z,r] of [[740,452,8],[760,452,9.5],[782,452,11]]){                 // kettlebells
-    g.cyl('y',[x,1,z],r,r*1.6,'noir',16); g.box(x-r*0.6,x+r*0.6,r*1.6+1,r*1.6+4,z-1.5,z+1.5,'noir');
-  }
-  // tapis de sol et miroir mural
-  g.box(860,920,1,1.6,290,470,'tapisYoga');
-  g.box(973.75,975.6,25,205,275,525,'noir'); g.box(973.4,973.75,28,202,278,522,'miroir');
-}
-
 // Plante en pot (pot en terre cuite, feuillage en volumes)
 function plante(g,x,z,h=1){
   g.cyl('y',[x,0,z],12*h,30*h,'potTerre',16);
@@ -733,45 +648,53 @@ function cadreX(g,xw,s,z0,z1,y0,y1,art,bord='noir'){
   const c0=xw+s*3, c1=xw+s*3.3; g.box(Math.min(c0,c1),Math.max(c0,c1),y0+3,y1-3,z0+3,z1-3,art);
 }
 
-// Bureau : sol stratifié, peinture « agrandissante », déco
-function decoBureau(g,Hc){
-  const h=Hc;
-  g.box(677,975.75,0,0.8,650,918.75,'parquet');                                     // stratifié chêne clair
-  // Peinture : vert sauge très pâle sur trois murs, bleu brume encore plus clair sur le mur face à la porte
-  g.box(677,687,0,h,650,650.3,'peintureBureau'); g.box(770,975.75,0,h,650,650.3,'peintureBureau');
-  if (h>204) g.box(687,770,204,h,650,650.3,'peintureBureau');
-  g.box(677.4,677.7,0,h,650,918.75,'blocsSauge');
-  g.box(975.45,975.75,0,h,650,918.75,'peintureBureau');
-  g.box(677,975.75,0,h,918.45,918.75,'peintureFond');
-  g.box(677.7,975.45,0,10,918.1,918.45,'blanc');                                     // plinthes blanches
-  g.box(975.1,975.45,0,10,650.3,918.45,'blanc'); g.box(677.7,678.05,0,10,650.3,918.45,'blanc');
-  // tapis entre le fauteuil et la télé
-  g.box(745,875,0.8,1.6,760,900,'tapis');
-  // plante à côté du meuble TV
-  plante(g,697,743,0.8);
-  // cadres au-dessus du fauteuil et au-dessus du bureau
-  cadreX(g,975.45,-1,845,889,118,178,'artA','chene');
-  cadreX(g,975.45,-1,728,778,122,166,'artB','chene');
-  // étagère murale avec livres au-dessus du bureau
-  g.box(830,960,140,142.5,650.3,672,'chene');
-  const couleurs=['livre1','livre2','livre3','livre4','livre1','livre3','livre2'];
-  let bx=836; couleurs.forEach((c,i)=>{ const w=3+(i%3), hb=18+(i*7)%7; g.box(bx,bx+w,142.5,142.5+hb,653,669,c); bx+=w+0.5; });
-  g.cyl('y',[945,142.5,661],6,10,'potTerre',12); g.cyl('y',[945,152.5,661],8,10,'feuillage',10);
-  // lampe de bureau
-  g.cyl('y',[962,74,690],7,2,'noir',14); g.box(961,963,76,112,689,691,'noir');
-  g.box(948,963,110,112,689,691,'noir'); g.cyl('y',[950,100,690],8,10,'noir',14);
-}
-
-// Salle de sport : fresque, plantes, horloge, étagère à serviettes
-function decoSport(g){
-  g.box(720,960,120,180,13.25,13.6,'muralSport');                                   // fresque murale (240 × 60 cm)
-  plante(g,768,42,1); plante(g,955,615,0.9);
-  // horloge et étagère à serviettes sur la cloison
-  g.cyl('z',[880,188,638],16,2,'noir',28); g.cyl('z',[880,188,637.6],14.5,0.5,'blanc',28);
-  g.box(879,881,188,200,637,637.5,'noir'); g.box(880,889,187,189,637,637.5,'noir');
-  g.box(800,860,150,152.5,624,640,'chene');
-  for (const [x,m] of [[806,'serviette1'],[820,'serviette2'],[834,'serviette1']]) g.cyl('z',[x,157.5,626],5,13,m,12);
-  g.box(842,856,152.5,164,628,636,'noir');                                           // enceinte
+// Deuxième atelier d'art dans la cave 1 (x 677 → 975,75 ; z 13,25 → 918,75 ; passage côté cave 2 en z 560 → 640)
+function atelier2(g){
+  // plan de travail assis le long du mur de droite (360 × 60, h 75), caissons à tiroirs aux extrémités
+  g.box(915.75,975.4,72,75,80,440,'chene');
+  for (const [z0,z1] of [[80,125],[395,440]]){
+    g.box(917,975.4,0,72,z0,z1,'blanc');
+    for (const y of [24,48]) g.box(916.6,917,y-0.4,y+0.4,z0+2,z1-2,'gris clair');
+    for (const y of [12,36,60]) g.box(915,916.6,y-1,y+1,(z0+z1)/2-6,(z0+z1)/2+6,'noir');
+  }
+  for (const z of [175,345]){                                                           // lampes d'architecte
+    g.cyl('y',[962,75,z],7,2,'noir',14); g.box(961,963,77,120,z-1,z+1,'noir');
+    g.box(940,963,118,120,z-1,z+1,'noir'); g.cyl('y',[942,106,z],8,12,'noir',14);
+  }
+  g.box(925,965,75,75.4,200,320,'tapisDecoupe');                                      // tapis de coupe
+  for (const z of [180,330]){                                                           // tabourets réglables
+    g.cyl('y',[880,0,z],20,3,'noir',16); g.cyl('y',[880,3,z],3,52,'metal',10); g.cyl('y',[880,55,z],18,6,'sombre',18);
+  }
+  // grande table centrale debout (200 × 100, h 90)
+  for (const [x,z] of [[777,562],[868,562],[777,753],[868,753]]) g.box(x,x+5,0,87,z,z+5,'bois');
+  g.box(775,875,87,90,560,760,'blanc');
+  g.box(785,865,90,90.4,580,700,'tapisDecoupe');
+  g.cyl('y',[850,90,730],5,12,'verre',12);
+  for (const [dx,dz] of [[-2,0],[1,2],[2,-2]]) g.box(850+dx-0.4,850+dx+0.4,95,117,730+dz-0.4,730+dz+0.4,'bois');
+  ['peinture1','peinture3','peinture2','peinture4'].forEach((m,i)=>g.box(790+i*7,795+i*7,90,92,715,745,m));
+  // meuble à plans contre le mur de façade (120 × 80, h 80)
+  g.box(760,880,0,80,838,918.4,'gris clair');
+  for (let k=1;k<6;k++) g.box(760,880,k*13+2,k*13+2.6,837.6,838,'gris');
+  for (let k=0;k<6;k++) g.box(812,828,k*13+7,k*13+9,836,837.6,'noir');
+  g.cyl('x',[772,85,860],4,96,'blanc',10); g.cyl('x',[772,85,880],3.5,96,'boite3',10);   // rouleaux de papier
+  // étagères hautes contre le mur côté cave 2
+  for (const z of [62,298]) for (const x of [678,714]) g.box(x,x+3,0,200,z,z+3,'metal');
+  for (const y of [5,50,95,140,185]) g.box(678,717,y,y+2,60,301,'chene');
+  const boites=['boite1','boite2','boite3','boite2','boite1'];
+  [7,52,97,142].forEach((y,i)=>{ for (let k=0;k<4;k++){ const z=68+k*58; g.box(681,713,y,y+26,z,z+50,boites[(i+k)%5]); } });
+  for (let k=0;k<6;k++) g.cyl('y',[690+(k%2)*14,187,75+k*38],6,12,'verre',12);         // bocaux
+  // séchoir à toiles (râtelier) contre le mur côté cave 2, après le passage
+  g.box(678,738,0,4,690,870,'bois'); g.box(678,681,4,120,690,870,'bois');
+  for (let z=690; z<=870; z+=15) g.box(681,738,4,120,z,z+2,'bois');
+  for (const [z,h,m] of [[705,90,'artA'],[735,70,'artC'],[765,100,'artB'],[810,80,'artD']]) g.box(686,734,4,4+h,z,z+2.5,m);
+  // tableau en liège au mur du fond et galerie au-dessus du plan de travail
+  g.box(740,900,100,200,13.25,15.5,'liege');
+  for (const [x,y,m] of [[760,170,'boite1'],[790,150,'boite2'],[830,175,'blanc'],[860,140,'boite3'],[880,180,'peinture2']]) g.box(x,x+14,y,y+18,15.5,15.8,m);
+  cadreX(g,975.75,-1,110,170,130,200,'artB','chene');
+  cadreX(g,975.75,-1,200,290,125,195,'artC','chene');
+  cadreX(g,975.75,-1,320,380,135,195,'artA','chene');
+  // plantes
+  plante(g,950,890,0.9); plante(g,700,30,0.8);
 }
 
 // Atelier d'art dans le garage
@@ -1151,6 +1074,19 @@ function texBache(){
   for (let i=0;i<160;i++){ x.fillStyle=cols[i%5]; x.globalAlpha=0.5+R()*0.4; x.beginPath(); x.arc(R()*512,R()*512,1+R()*6,0,7); x.fill(); }
   return c;
 }
+function texTapisDecoupe(){
+  const c=cv(256,256), x=c.getContext('2d');
+  x.fillStyle='#2e7d5b'; x.fillRect(0,0,256,256);
+  x.strokeStyle='rgba(255,255,255,.35)'; x.lineWidth=1; for (let i=0;i<=256;i+=16){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,256); x.stroke(); x.beginPath(); x.moveTo(0,i); x.lineTo(256,i); x.stroke(); }
+  x.strokeStyle='rgba(255,255,255,.6)'; x.lineWidth=2; x.beginPath(); x.moveTo(0,0); x.lineTo(256,256); x.stroke();
+  return c;
+}
+function texLiege(){
+  const c=cv(256,256), x=c.getContext('2d'), R=rng(101);
+  x.fillStyle='#b98b5a'; x.fillRect(0,0,256,256);
+  for (let i=0;i<6000;i++){ const v=R()<.5?90:210; x.fillStyle=`rgba(${v},${(v*0.75)|0},${(v*0.5)|0},.35)`; x.fillRect(R()*256,R()*256,1.5+R()*2,1.5+R()*2); }
+  return c;
+}
 function texBlocsTeinte(fond){
   const c=cv(512,256), x=c.getContext('2d'), R=rng(52);
   x.fillStyle=fond; x.fillRect(0,0,512,256);
@@ -1217,6 +1153,7 @@ const TEX = {};
 for (const [k,f] of Object.entries({ blocs:texBlocs, beton:texBeton, plafond:texPlafond, ply:()=>texBois('#d8b787',3,3), pin:()=>texBois('#dcbb85',5,2), pg:texPorteGarage, carreaux:texCarreaux, gyproc:texGyproc, dalleMin:texDalleMin, blocsPeints:texBlocsPeints, sac:texSac, calecon:texCalecon, pancarte:texPancarte, dalleSport:texDalleSport,
   parquet:texParquet, tapis:texTapis, toile:texToile, muralSport:texMuralSport, pegboard:texPegboard, bache:texBache,
   blocsSauge:()=>texBlocsTeinte('#d9e8de'),
+  tapisDecoupe:texTapisDecoupe, liege:texLiege,
   artA:()=>texArt(3,'#f2ede2',['#2f5f6a','#c96f4a','#e3b04b']), artB:()=>texArt(5,'#1f3b4d',['#e9785a','#f3c46b','#9cc5c0']),
   artC:()=>texArt(7,'#faf6ee',['#d9433a','#3a74c9','#f0c23c','#222']), artD:()=>texArt(11,'#2b2b2b',['#f0c23c','#e9e2d4','#3fa35b']) })){
   const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
