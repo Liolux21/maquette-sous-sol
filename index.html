@@ -502,6 +502,17 @@ class Geo {
     }
   }
   // cylindre partant du centre c et allant le long de l'axe sur len
+  tube(p0,p1,r,m,seg=16){                       // cylindre quelconque de p0 à p1 (conduit en biais)
+    const d=[p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]], L=Math.hypot(...d), w=d.map(v=>v/L);
+    const a = Math.abs(w[1])<0.9 ? [0,1,0] : [1,0,0];
+    const u=[w[1]*a[2]-w[2]*a[1], w[2]*a[0]-w[0]*a[2], w[0]*a[1]-w[1]*a[0]], nu=Math.hypot(...u); for (let i=0;i<3;i++) u[i]/=nu;
+    const v=[w[1]*u[2]-w[2]*u[1], w[2]*u[0]-w[0]*u[2], w[0]*u[1]-w[1]*u[0]];
+    const ring=(p,k)=>{ const t=k/seg*2*Math.PI, c=Math.cos(t), s=Math.sin(t); return [p[0]+r*(c*u[0]+s*v[0]), p[1]+r*(c*u[1]+s*v[1]), p[2]+r*(c*u[2]+s*v[2])]; };
+    for (let k=0;k<seg;k++){
+      const t=(k+0.5)/seg*2*Math.PI, n=[Math.cos(t)*u[0]+Math.sin(t)*v[0], Math.cos(t)*u[1]+Math.sin(t)*v[1], Math.cos(t)*u[2]+Math.sin(t)*v[2]];
+      this.quad(m,[ring(p0,k),ring(p0,k+1),ring(p1,k+1),ring(p1,k)],n,'x');
+    }
+  }
   cyl(axis,c,r,len,m,seg=20){
     const t = MATS[m].tile || [100,100];
     const map = (a,b,s) => axis==='y' ? [c[0]+a,c[1]+s,c[2]+b] : axis==='x' ? [c[0]+s,c[1]+a,c[2]+b] : [c[0]+a,c[1]+b,c[2]+s];
@@ -581,7 +592,7 @@ RDC.projet = false;
 // poêle à pellets : emplacement actuel et deux projets ; conduit vertical jusqu'au-dessus du toit
 const POELE = {
   actuel: { box:[344,392,615,665], ecran:[392,393.4,622,658], tuyau:[358,640], sortie:70 },               // contre le mur de la chambre 1
-  porte:  { box:[588,640,432,482], ecran:[594,634,482,483.4], tuyau:[614,416], sortie:70, coffrage:true },   // centré entre la porte du living et l'angle cuisine, avancé devant un coffrage ; à l'étage le conduit longe le mur de la chambre 3               // dans l'angle mur du hall / ligne de la poutre ; à l'étage le conduit longe le mur de la chambre 2, juste après sa porte
+  porte:  { box:[544,596,342,392], ecran:[550,590,392,393.4], tuyau:[570,416], sortie:70, devoiement:{ z:356, y1:150, y2:210 } },   // contre le mur du hall, centré entre la porte et l'angle cuisine ; double coude à 45° sous le plafond pour rejoindre le mur de la chambre 3 à l'étage   // centré entre la porte du living et l'angle cuisine, avancé devant un coffrage ; à l'étage le conduit longe le mur de la chambre 3               // dans l'angle mur du hall / ligne de la poutre ; à l'étage le conduit longe le mur de la chambre 2, juste après sa porte
   baies:  { box:[928,978,886,934], ecran:[934,972,884.6,886], tuyau:[953,920], sortie:150 },              // dans le coin à gauche des baies (vu de l'intérieur)
 };
 RDC.poele = 'actuel';
@@ -646,8 +657,7 @@ ITEM_LABELS.push(
   { t:'Descente vers la cave', p:[613,470,221], niv:'rdc', gauche:true },
   { t:'Poêle à pellets', p:[368,365,640], niv:'rdc', id:'poele' },
   { t:'Poutre et poteau en bois', p:[657,470,640], niv:'rdc' },
-  { t:'Placard (porte côté cuisine)', p:[665,450,372], niv:'rdc', poeleSi:'porte' },
-  { t:'Étagères d\'angle', p:[535,440,365], niv:'rdc', poeleSi:'porte' },
+  { t:'Conduit : double coude à 45°', p:[570,440,386], niv:'rdc', poeleSi:'porte' },
   { t:'Chaudière', p:[40,375,35], niv:'rdc', rdcSi:'actuel' },
   { t:'Ballon d\'eau chaude', p:[33,445,112], niv:'rdc', rdcSi:'actuel' },
   { t:'Nouvelle porte depuis le hall', p:[328,470,212], niv:'rdc', rdcSi:'projet' },
@@ -827,7 +837,15 @@ function amenagementRdc(g,y0,cut){
   // living : poêle à pellets, poutre et poteau
   { const P=POELE[RDC.poele], [a,b,c,d]=P.box, [e,f,h,k]=P.ecran;
     g.box(a,b,y0,Y(110),c,d,'noir'); g.box(e,f,Y(45),Y(85),h,k,'ecran');
-    if (!P.coffrage) g.cyl('y',[P.tuyau[0],Y(110),P.tuyau[1]],7,cut?5:130,'metal',14);
+    if (P.devoiement){
+      const D=P.devoiement, [tx,tz]=P.tuyau;
+      g.cyl('y',[tx,Y(110),D.z],7,cut?Math.min(5,Y(100)-Y(110)+5):D.y1-110,'metal',14);   // départ vertical contre le mur
+      if (!cut){
+        g.tube([tx,Y(D.y1),D.z],[tx,Y(D.y2),tz],7,'metal');                            // tronçon à 45°
+        g.cyl('y',[tx,Y(D.y1)-4,D.z],7.6,8,'metal',14); g.cyl('y',[tx,Y(D.y2)-4,tz],7.6,8,'metal',14);   // coudes
+        g.cyl('y',[tx,Y(D.y2),tz],7,240-D.y2,'metal',14);                              // vertical jusqu'au plafond
+      }
+    } else g.cyl('y',[P.tuyau[0],Y(110),P.tuyau[1]],7,cut?5:130,'metal',14);
     if (P.coffrage){
       // placard de 1 m dans l'alignement du mur de la cuisine, porte sur ce côté ; étagères d'angle à gauche ; conduit apparent
       const yt=cut?Y(100):Y(240), [tx,tz]=P.tuyau;
