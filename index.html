@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sous-sol en 3D</title>
+<title>Maison en 3D</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -41,6 +41,8 @@ body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-
 .seg button{appearance:none;border:0;background:transparent;font:500 13px var(--font-body);padding:8px 4px;color:var(--ink);cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
 .seg2{grid-template-columns:1fr 1fr}
+.seg5{grid-template-columns:repeat(5,auto)}
+.seg5 button{font-size:12px;padding:8px 2px}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{appearance:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:500 12.5px var(--font-body);color:var(--ink);cursor:pointer}
@@ -96,8 +98,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   <div class="panel" id="panel">
     <div class="head">
       <div>
-        <h1>Sous-sol · maquette 3D</h1>
-        <p class="sub">Garage, cave 2 et cave 1, environ 86 m²</p>
+        <h1>Maison · maquette 3D</h1>
+        <p class="sub">Sous-sol, rez-de-chaussée, étage et grenier</p>
       </div>
       <button type="button" class="collapse" id="toggle-panel" aria-expanded="true" aria-controls="panel-body" aria-label="Réduire le menu" title="Réduire le menu">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
@@ -116,13 +118,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     </div>
 
     <div>
-      <p class="label" id="rooms-label">Cadrer sur</p>
-      <div class="chips" id="rooms">
-        <button type="button" data-room="all">Tout</button>
-        <button type="button" data-room="garage">Garage</button>
-        <button type="button" data-room="cave2">Cave 2</button>
-        <button type="button" data-room="cave1">Cave 1</button>
+      <p class="label">Niveau</p>
+      <div class="seg seg5" id="niveaux">
+        <button type="button" data-niv="maison" aria-pressed="true">Maison</button>
+        <button type="button" data-niv="grenier" aria-pressed="false">Grenier</button>
+        <button type="button" data-niv="etage" aria-pressed="false">Étage</button>
+        <button type="button" data-niv="rdc" aria-pressed="false">RDC</button>
+        <button type="button" data-niv="ss" aria-pressed="false">Sous-sol</button>
       </div>
+    </div>
+
+    <div>
+      <p class="label" id="rooms-label">Cadrer sur</p>
+      <div class="chips" id="rooms"></div>
     </div>
 
     <div>
@@ -238,9 +246,9 @@ const MODEL = {
     caisson: { x0:607, x1:657, z0:270, z1:340, y0:145, y1:220 },   // au mur, à côté de l'escalier vers le RDC
     gaines: [
       { nom:'Rejet d\'air vicié', mat:'gRej', l:20, e:6,
-        pts:[[645,220,277],[645,236,277],[645,236,238],[520,236,238],[520,236,212],[520,330,88],[520,330,-24]] },
+        pts:[[645,220,277],[645,236,277],[645,236,238],[527,236,238],[527,236,212],[527,330,88],[527,330,-24]] },
       { nom:'Prise d\'air neuf', mat:'gAir', l:20, e:6,
-        pts:[[620,220,277],[620,236,277],[620,236,262],[480,236,262],[480,236,212],[480,330,88],[480,330,-24]] },
+        pts:[[620,220,277],[620,236,277],[620,236,262],[505,236,262],[505,236,212],[505,330,88],[505,330,-24]] },
       { nom:'Extraction évier', mat:'gExt', l:13, e:5,
         pts:[[618,220,333],[618,229,333],[416,229,333],[416,229,40]], bouche:[416,40] },
       { nom:'Insufflation cave 2', mat:'gIns', l:13, e:5,
@@ -251,7 +259,7 @@ const MODEL = {
         pts:[[640,221.5,334],[640,221.5,352],[154,221.5,352],[154,221.5,120]], bouche:[154,120] },
     ],
     // grilles extérieures dans le mur du palier
-    grilles: [ [480,330], [520,330] ],
+    grilles: [ [505,330], [527,330] ],
   },
   // trémie : ouverture du plafond au-dessus de l'escalier
   tremie: { x0:459, x1:657, z0:0, z1:225 },
@@ -333,6 +341,23 @@ const MATS = {
   gyproc:  { tex:'gyproc', tile:[120,120] },
   carrelage:{ tex:'carreaux', tile:[60,60] },
   terrain: { color:[0.855,0.862,0.835] },
+  herbe:   { color:[0.47,0.60,0.36] },
+  beton:   { tex:'beton', tile:[220,220] },
+  bardage: { tex:'bardage', tile:[150,150] },
+  murInt:  { color:[0.93,0.92,0.89], k:1.04 },
+  lambris: { tex:'lambris', tile:[120,120], k:1.08 },
+  lambrisMur:{ tex:'lambris', tile:[120,120], k:1.05 },
+  carrelageRdc:{ tex:'carrelageRdc', tile:[120,120] },
+  carrelageSdb:{ color:[0.42,0.41,0.40] },
+  plan:    { color:[0.72,0.71,0.69] },
+  osb:     { tex:'osb', tile:[120,120] },
+  ardoise: { tex:'ardoise', tile:[80,80] },
+  charpente:{ color:[0.72,0.58,0.40] },
+  membrane:{ color:[0.94,0.94,0.93], k:1.05 },
+  ciel:    { color:[0.80,0.90,0.98], k:1.25 },
+  verreDepoli:{ color:[0.92,0.94,0.95], alpha:0.75 },
+  verreToit:{ color:[0.45,0.60,0.72], alpha:0.55 },
+  pierre:  { tex:'pierre', tile:[120,120] },
 };
 
 /* ---------------- Scène ---------------- */
@@ -347,7 +372,7 @@ const ITEM_LABELS = [
   { t:'Insufflation', p:[596,222,880] },
   { t:'Insufflation', p:[856,216,136] },
   { t:'Insufflation', p:[154,214,120] },
-  { t:'Prise d\'air neuf + rejet', p:[500,352,-24] },
+  { t:'Prise d\'air neuf + rejet', p:[516,352,-24] },
   { t:'Carottage', p:[667,229,356], noPlan:true },
   { t:'Carottage', p:[319,221,352], noPlan:true },
   { t:'Tableau électrique', p:[352,186,26], noPlan:true },
@@ -397,6 +422,18 @@ class Geo {
     this.quad(s,[[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]],[0,0,-1],'z');
     this.quad(top,[[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]],[0,1,0],'y');
     if (!o.noBottom) this.quad(bot,[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],[0,-1,0],'y');
+  }
+  // prisme : polygone convexe dans le plan (z,y), épaisseur selon x (pignons, cloisons sous rampant)
+  prismZY(x0,x1,pts,m,topM){
+    const t=MATS[m].tile||[100,100], n=pts.length;
+    let cz=0, cy=0; for (const p of pts){ cz+=p[0]/n; cy+=p[1]/n; }
+    for (const [x,nx] of [[x0,-1],[x1,1]]) for (let i=1;i<n-1;i++) for (const p of [pts[0],pts[i],pts[i+1]]) this.v(m,[x,p[1],p[0]],[nx,0,0],p[0]/t[0],p[1]/t[1]);
+    for (let i=0;i<n;i++){
+      const a=pts[i], b=pts[(i+1)%n], dz=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dz,dy); if (L<0.01) continue;
+      let nz=dy/L, ny=-dz/L; if (nz*((a[0]+b[0])/2-cz)+ny*((a[1]+b[1])/2-cy) < 0){ nz=-nz; ny=-ny; }
+      const kind = Math.abs(ny)>0.7 ? 'y' : 'z', mm = (topM && ny>0.999) ? topM : m;
+      this.quad(mm,[[x0,a[1],a[0]],[x1,a[1],a[0]],[x1,b[1],b[0]],[x0,b[1],b[0]]],[0,ny,nz],kind);
+    }
   }
   // gaine inclinée dans le plan (z,y), largeur selon x
   slope(x0,x1,z0,y0,z1,y1,e,m){
@@ -461,12 +498,371 @@ class Geo {
 
 function wallAxis(w){ return (w.x1-w.x0) > (w.z1-w.z0) ? 'x' : 'z'; }
 
+/* =====================================================================
+   ÉTAGES — rez-de-chaussée, 1er étage et grenier, d'après le dossier de présentation
+   (plans « à titre indicatif », métrés et photos). Même repère que le sous-sol.
+   Niveaux (y, cm) : sol RDC 260, sol étage 525, sol grenier 775.
+   Toiture à deux pans, faîtage parallèle à la façade du garage (pignons à gauche et à droite).
+   ===================================================================== */
+const NIV = {
+  ss:      { y0:0,   h:240, nom:'Sous-sol' },
+  rdc:     { y0:260, h:240, nom:'Rez-de-chaussée' },
+  etage:   { y0:525, h:230, nom:'Étage' },
+  grenier: { y0:775, h:180, nom:'Grenier' },
+};
+const NIV_ORDRE = ['ss','rdc','etage','grenier','maison'];
+// dessous des chevrons : 1,80 m sous faîtage au grenier, pente ≈ 38°
+const TOIT = { faitage:955, zF:466, pente:0.778 };
+const yToit = z => TOIT.faitage - TOIT.pente*Math.abs(z - TOIT.zF);
+const cosT = 1/Math.hypot(1,TOIT.pente), perp = d => d/cosT;
+const ESC = { r:265/15, x0:490, xm:570, xm2:575, x1:652, zBas:225, zPal:66 };   // escalier RDC → étage (quart de tour double)
+
+const RDC = {
+  // murs extérieurs : ossature + bardage ; « cote » = côté de l'intérieur ; ouvertures repérées depuis le sol du niveau
+  ext: [
+    { x0:-20, x1:1009, z0:-20, z1:-6, cote:'z-', openings:[
+        {from:135,to:207,sill:110,h:210,type:'fenetre'},           // chaufferie
+        {from:385,to:475,sill:0,h:220,type:'porteEntree'},         // porte d'entrée
+        {from:505,to:615,sill:150,h:220,type:'fenetre'},           // jour de l'escalier
+        {from:735,to:906,sill:105,h:215,type:'fenetre'} ] },       // cuisine
+    { x0:-20, x1:1009, z0:939, z1:952, cote:'z+', openings:[
+        {from:110,to:250,sill:90,h:215,type:'fenetre'},            // chambre 1
+        {from:418,to:648,sill:0,h:220,type:'baie'},                // baies coulissantes du living
+        {from:740,to:920,sill:0,h:220,type:'baie'} ] },
+    { x0:-20, x1:0, z0:-6, z1:939, cote:'x-', openings:[
+        {from:190,to:240,sill:150,h:210,type:'fenetre'},           // wc
+        {from:300,to:380,sill:140,h:210,type:'fenetre'} ] },       // salle de bains
+    { x0:989, x1:1009, z0:-6, z1:939, cote:'x+', openings:[
+        {from:120,to:230,sill:105,h:215,type:'fenetre'},           // cuisine
+        {from:560,to:680,sill:90,h:215,type:'fenetre'} ] },        // living
+  ],
+  int: [
+    { x0:0,   x1:322, z0:144, z1:154, openings:[{from:250,to:322,h:204,type:'porte'}] },   // chaufferie
+    { x0:138, x1:146, z0:154, z1:257, openings:[{from:180,to:250,h:204,type:'porte'}] },   // wc
+    { x0:0,   x1:322, z0:257, z1:265, openings:[{from:230,to:300,h:204,type:'porte'}] },   // salle de bains (dégagement)
+    { x0:0,   x1:322, z0:465, z1:475, openings:[{from:232,to:306,h:204,type:'porte'}] },   // salle de bains / chambre
+    { x0:322, x1:334, z0:-6,  z1:154 },
+    { x0:322, x1:334, z0:265, z1:939, openings:[{from:800,to:880,h:204,type:'porte'}] },   // chambre 1 / living
+    { x0:483, x1:490, z0:-6,  z1:225 },                                                    // hall / escalier
+    { x0:570, x1:575, z0:66,  z1:217 },                                                    // mur d'échiffre
+    { x0:334, x1:652, z0:330, z1:340, openings:[{from:400,to:483,h:204,type:'porte'}] },   // hall / living
+    { x0:652, x1:664, z0:-6,  z1:340 },                                                    // hall / cuisine
+    { x0:575, x1:652, z0:217, z1:225, openings:[{from:577,to:650,h:204,type:'porte'}] },   // porte de la descente de cave
+  ],
+};
+const ETAGE = {
+  ext: [
+    { x0:-20, x1:1009, z0:-20, z1:-6, cote:'z-' },        // murs bas sous la toiture (jambettes)
+    { x0:-20, x1:1009, z0:939, z1:952, cote:'z+' },
+  ],
+  pignons: [
+    { x0:-20, x1:0, z0:-20, z1:952, cote:'x-', openings:[
+        {from:300,to:360,sill:120,h:200,type:'fenetre'},           // salle de bains 2
+        {from:620,to:740,sill:90,h:215,type:'fenetre'} ] },        // chambre 4
+    { x0:989, x1:1009, z0:-20, z1:952, cote:'x+', openings:[
+        {from:230,to:350,sill:90,h:215,type:'fenetre'},            // chambre 2
+        {from:600,to:720,sill:90,h:215,type:'fenetre'} ] },
+  ],
+  intX: [
+    { x0:0,   x1:327, z0:208, z1:218, openings:[{from:239,to:316,h:204,type:'porte'}] },   // dressing
+    { x0:0,   x1:327, z0:454, z1:464, openings:[{from:245,to:322,h:204,type:'porte'}] },   // chambre 4
+    { x0:335, x1:652, z0:431, z1:441, openings:[{from:352,to:424,h:204,type:'porte'}] },   // chambre 3
+  ],
+  intZ: [
+    { x0:327, x1:335, z0:-6,  z1:300 },                                                    // dressing / hall de nuit
+    { x0:225, x1:233, z0:218, z1:454, openings:[{from:300,to:380,h:204,type:'porte'}] },   // salle de bains 2
+    { x0:327, x1:337, z0:441, z1:939 },                                                    // chambre 4 / chambre 3
+    { x0:652, x1:662, z0:-6,  z1:939, openings:[{from:284,to:356,h:204,type:'porte'}] },   // chambre 2
+  ],
+  garde: [ { x0:483, x1:490, z0:-6, z1:225 }, { x0:490, x1:575, z0:225, z1:232 } ],        // garde-corps autour de l'escalier
+  trappe: { x0:360, x1:430, z0:280, z1:400 },                                               // escalier escamotable vers le grenier
+  velux: [ { x:515, z0:50, z1:165 }, { x:780, z0:50, z1:165 }, { x:450, z0:775, z1:890 }, { x:800, z0:775, z1:890 } ],
+};
+
+MODEL.rooms.push(
+  { id:'chaufferie', niv:'rdc', nom:'Chaufferie', surface:'5 m²', x0:0, x1:322, z0:-6, z1:144, etiquette:[230,70] },
+  { id:'wc', niv:'rdc', nom:'WC', surface:'2 m²', x0:0, x1:138, z0:154, z1:257, etiquette:[69,205] },
+  { id:'sdb1', niv:'rdc', nom:'Salle de bains', surface:'6 m²', x0:0, x1:322, z0:265, z1:465, etiquette:[215,370] },
+  { id:'chambre1', niv:'rdc', nom:'Chambre 1', surface:'15 m²', x0:0, x1:322, z0:475, z1:939, etiquette:[161,700] },
+  { id:'hall', niv:'rdc', nom:'Hall d\'entrée', surface:'13 m²', x0:334, x1:652, z0:-6, z1:330, etiquette:[408,190] },
+  { id:'cuisine', niv:'rdc', nom:'Cuisine', surface:'ouverte', x0:664, x1:989, z0:-6, z1:340, etiquette:[830,190] },
+  { id:'living', niv:'rdc', nom:'Living', surface:'50 m²', x0:334, x1:989, z0:340, z1:939, etiquette:[540,640] },
+  { id:'dressing', niv:'etage', nom:'Dressing', surface:'7 m²', x0:0, x1:327, z0:-6, z1:208, etiquette:[163,110] },
+  { id:'sdb2', niv:'etage', nom:'Salle de bains 2', surface:'5 m²', x0:0, x1:225, z0:218, z1:454, etiquette:[112,340] },
+  { id:'hallEtage', niv:'etage', nom:'Hall', surface:'2 m²', x0:233, x1:327, z0:218, z1:454, etiquette:[280,330] },
+  { id:'chambre4', niv:'etage', nom:'Chambre 4', surface:'16 m²', x0:0, x1:327, z0:464, z1:939, etiquette:[163,700] },
+  { id:'hallNuit', niv:'etage', nom:'Hall de nuit', surface:'13 m²', x0:335, x1:652, z0:-6, z1:431, etiquette:[410,330] },
+  { id:'chambre3', niv:'etage', nom:'Chambre 3', surface:'16 m²', x0:337, x1:652, z0:441, z1:939, etiquette:[494,700] },
+  { id:'chambre2', niv:'etage', nom:'Chambre 2', surface:'32 m²', x0:662, x1:989, z0:-6, z1:939, etiquette:[825,466] },
+  { id:'grenier', niv:'grenier', nom:'Grenier', surface:'47 m²', x0:0, x1:989, z0:209, z1:723, etiquette:[600,466] },
+);
+DIMS.push(
+  ['x',-70,0,322,'322','rdc'], ['x',-70,334,652,'310','rdc'], ['x',-70,664,989,'328','rdc'],
+  ['x',1010,0,322,'325','rdc'], ['x',1010,334,989,'657','rdc'], ['z',-75,-6,939,'945','rdc'], ['z',1065,-6,939,'945','rdc'],
+  ['x',-70,0,327,'327','etage'], ['x',-70,335,652,'301','etage'], ['x',-70,662,989,'330','etage'],
+  ['x',1010,0,327,'327','etage'], ['x',1010,337,652,'305','etage'], ['x',1010,662,989,'329','etage'],
+  ['z',-75,-6,939,'958','etage'], ['z',1065,-6,939,'958','etage'],
+  ['x',150,0,989,'1007','grenier'], ['z',-75,235,697,'463','grenier'],
+);
+ITEM_LABELS.push(
+  { t:'Porte d\'entrée', p:[430,485,-6], niv:'rdc' },
+  { t:'Escalier vers l\'étage', p:[530,350,150], niv:'rdc' },
+  { t:'Descente vers la cave', p:[613,470,221], niv:'rdc', gauche:true },
+  { t:'Poêle à pellets', p:[370,365,910], niv:'rdc' },
+  { t:'Poutre et poteau en bois', p:[657,470,640], niv:'rdc' },
+  { t:'Chaudière', p:[255,375,30], niv:'rdc' },
+  { t:'Ballon d\'eau chaude', p:[50,445,40], niv:'rdc' },
+  { t:'Douche italienne', p:[55,300,420], niv:'rdc' },
+  { t:'Double lavabo', p:[110,355,290], niv:'rdc' },
+  { t:'WC suspendu', p:[40,320,208], niv:'rdc' },
+  { t:'Baies coulissantes', p:[533,485,939], niv:'rdc' },
+  { t:'Escalier escamotable', p:[395,690,350], niv:'etage' },
+  { t:'Douche', p:[186,730,258], niv:'etage' },
+  { t:'WC', p:[40,570,245], niv:'etage' },
+  { t:'Double lavabo', p:[90,620,429], niv:'etage' },
+  { t:'Fenêtre de toit', p:[554,700,108], niv:'etage', noPlan:true },
+  { t:'Trappe d\'accès', p:[395,782,340], niv:'grenier' },
+  { t:'Charpente', p:[660,880,344], niv:'grenier', noPlan:true },
+);
+
+// ---------- murs génériques ----------
+function bAx(g,ax,a0,a1,y0,y1,c0,c1,m,o){ if (a1-a0<.3||y1-y0<.3||c1-c0<.05) return; if (ax==='x') g.box(a0,a1,y0,y1,c0,c1,m,o); else g.box(c0,c1,y0,y1,a0,a1,m,o); }
+function menuiserie(g,ax,c0,c1,a0,a1,yb,yt,type){
+  if (!type || type==='aucun' || yt-yb < 5) return;
+  const cm=(c0+c1)/2, B=(p,q,y0,y1,d0,d1,m)=>bAx(g,ax,p,q,y0,y1,d0,d1,m);
+  if (type==='porte'){
+    B(a0+1,a1-1,yb,yt-1,cm-2,cm+2,'blanc');
+    for (const s of [1,-1]) B(a1-13,a1-5,yb+98,yb+102,s>0?cm+2:cm-4.5,s>0?cm+4.5:cm-2,'inox');
+    return;
+  }
+  const f=6, d0=cm-3.5, d1=cm+3.5, cadre = type==='porteEntree' ? 'blanc' : 'alu', bas = type==='fenetre' ? f : 2;
+  B(a0,a0+f,yb,yt,d0,d1,cadre); B(a1-f,a1,yb,yt,d0,d1,cadre);
+  B(a0,a1,yt-f,yt,d0,d1,cadre); B(a0,a1,yb,yb+bas,d0,d1,cadre);
+  const nv = type==='baie' || (type==='fenetre' && a1-a0>110) ? 2 : 1, wv=(a1-a0-2*f)/nv;
+  for (let i=1;i<nv;i++){ const a=a0+f+i*wv; B(a-3,a+3,yb,yt,d0,d1,cadre); }
+  B(a0+f,a1-f,yb+bas,yt-f,cm-0.6,cm+0.6, type==='porteEntree' ? 'verreDepoli' : 'verre');
+  if (type==='porteEntree') B(a1-20,a1-12,yb+100,yb+104,d1,d1+3,'inox');
+  if (type==='baie'){ const a=a0+f+wv; B(a-12,a-6,yb+95,yb+125,d1,d1+3,'inox'); }
+}
+// mur à dessus horizontal ; ouvertures repérées depuis yRef (allège sill, linteau h)
+function murDroit(g,w,yb,yt,mat,yRef=yb){
+  const ax=wallAxis(w), s0=ax==='x'?w.x0:w.z0, s1=ax==='x'?w.x1:w.z1, c0=ax==='x'?w.z0:w.x0, c1=ax==='x'?w.z1:w.x1;
+  const B=(a,b,y0,y1)=>bAx(g,ax,a,b,y0,y1,c0,c1,mat,{top:'coupe'});
+  let cur=s0;
+  for (const o of (w.openings||[]).slice().sort((a,b)=>a.from-b.from)){
+    const ys=yRef+(o.sill||0), yh=yRef+o.h;
+    B(cur,o.from,yb,yt); B(o.from,o.to,yb,Math.min(ys,yt)); B(o.from,o.to,Math.min(yh,yt),yt);
+    if (ys < yt) menuiserie(g,ax,c0,c1,o.from,o.to,ys,Math.min(yh,yt),o.type);
+    cur=o.to;
+  }
+  B(cur,s1,yb,yt);
+}
+// mur orienté selon z dont le dessus suit une fonction (rampants, pignons)
+function murProfil(g,w,yb,topFn,mat,yRef=yb,breaks=[]){
+  const ops=(w.openings||[]).slice().sort((a,b)=>a.from-b.from);
+  const cuts=new Set([w.z0,w.z1]); for (const o of ops){ cuts.add(o.from); cuts.add(o.to); }
+  for (const b of breaks) if (b>w.z0 && b<w.z1) cuts.add(b);
+  const zs=[...cuts].sort((a,b)=>a-b);
+  for (let i=0;i<zs.length-1;i++){
+    const za=zs[i], zb=zs[i+1]; if (zb-za<0.3) continue;
+    const zm=(za+zb)/2, o=ops.find(o=>zm>o.from && zm<o.to), ta=Math.max(yb,topFn(za)), tb=Math.max(yb,topFn(zb));
+    if (!o){ if (Math.max(ta,tb)-yb>0.5) g.prismZY(w.x0,w.x1,[[za,yb],[zb,yb],[zb,tb],[za,ta]],mat,'coupe'); continue; }
+    const ys=yRef+(o.sill||0), yh=yRef+o.h;
+    if (ys>yb) g.box(w.x0,w.x1,yb,Math.min(ys,ta,tb),za,zb,mat,{top:'coupe'});
+    if (Math.min(ta,tb)>yh+0.5) g.prismZY(w.x0,w.x1,[[za,yh],[zb,yh],[zb,tb],[za,ta]],mat,'coupe');
+  }
+  for (const o of ops){ const ys=yRef+(o.sill||0), yh=yRef+o.h, t=Math.min(topFn(o.from),topFn(o.to)); if (ys<t) menuiserie(g,'z',w.x0,w.x1,o.from,o.to,ys,Math.min(yh,t),o.type); }
+}
+// mur extérieur : ossature habillée de bardage + doublage intérieur de 1,5 cm
+function couchesExt(w){
+  const e=1.5, core={...w}, inner={...w, openings:(w.openings||[]).map(o=>({...o,type:'aucun'}))};
+  if (w.cote==='z-'){ core.z1=w.z1-e; inner.z0=w.z1-e; } else if (w.cote==='z+'){ core.z0=w.z0+e; inner.z1=w.z0+e; }
+  else if (w.cote==='x-'){ core.x1=w.x1-e; inner.x0=w.x1-e; } else { core.x0=w.x0+e; inner.x1=w.x0+e; }
+  if (w.cote[0]==='z'){ inner.x0=Math.max(inner.x0,0); inner.x1=Math.min(inner.x1,989); } else { inner.z0=Math.max(inner.z0,-6); inner.z1=Math.min(inner.z1,939); }
+  return { core, inner };
+}
+// dalle avec trous rectangulaires (découpe en bandes)
+function dalle(g,x0,x1,z0,z1,y0,y1,trous,o){
+  const xs=[x0,x1]; for (const t of trous){ xs.push(t.x0,t.x1); } const X=[...new Set(xs)].filter(v=>v>=x0&&v<=x1).sort((a,b)=>a-b);
+  for (let i=0;i<X.length-1;i++){
+    const a=X[i], b=X[i+1], xm=(a+b)/2, zz=[z0,z1];
+    for (const t of trous) if (xm>t.x0 && xm<t.x1){ zz.push(t.z0,t.z1); }
+    const Z=[...new Set(zz)].filter(v=>v>=z0&&v<=z1).sort((p,q)=>p-q);
+    for (let j=0;j<Z.length-1;j++){
+      const zm=(Z[j]+Z[j+1])/2; if (trous.some(t=>xm>t.x0&&xm<t.x1&&zm>t.z0&&zm<t.z1)) continue;
+      g.box(a,b,y0,y1,Z[j],Z[j+1],o.m,o);
+    }
+  }
+}
+
+// ---------- rez-de-chaussée ----------
+function rdc(g,cut,ferme){
+  const y0=NIV.rdc.y0, yt = cut ? y0+100 : y0+240, trou={x0:ESC.x0,x1:ESC.x1,z0:-6,z1:ESC.zBas};
+  dalle(g,0,989,-6,939,240,260,[trou],{m:'carrelageRdc',top:'carrelageRdc',bottom:'plafond',side:'coupe'});
+  g.box(0,322,260,260.5,475,939,'parquet');                                        // chambre 1 : parquet
+  for (const w of RDC.ext){ const {core,inner}=couchesExt(w); murDroit(g,core,240,cut?yt:525,'bardage',y0); murDroit(g,inner,y0,yt,'murInt',y0); }
+  for (const w of RDC.int) murDroit(g,w,y0,yt,'murInt');
+  if (ferme) dalle(g,0,989,-6,939,500,525,[trou],{m:'lambris',top:'parquet',bottom:'lambris',side:'coupe'});
+  escalierRdc(g);
+  amenagementRdc(g,y0,cut);
+}
+function escalierRdc(g){
+  const r=ESC.r, y0=NIV.rdc.y0, n1=7, g1=(ESC.zBas-ESC.zPal)/n1, yP=y0+n1*r, n2=8, g2=(ESC.zBas-ESC.zPal)/n2;
+  for (let j=1;j<n1;j++){                                         // volée montant vers la façade avant
+    const top=y0+j*r, zf=ESC.zBas-(j-1)*g1;
+    g.box(ESC.x0,ESC.xm,top-4,top,zf-g1-2,zf+1,'bois'); g.box(ESC.x0,ESC.xm,top-r,top-4,zf-1,zf+1,'bois');
+  }
+  g.box(ESC.x0,ESC.xm,yP-r,yP-4,ESC.zPal-1,ESC.zPal+1,'bois');
+  g.box(ESC.x0,ESC.x1,yP-14,yP,-6,ESC.zPal,'bois');               // palier
+  for (let j=1;j<n2;j++){                                         // volée qui revient vers le hall, au-dessus de la descente de cave
+    const top=yP+j*r, zb=ESC.zPal+(j-1)*g2;
+    g.box(ESC.xm2,ESC.x1,top-4,top,zb-1,zb+g2+2,'bois'); g.box(ESC.xm2,ESC.x1,top-r,top-4,zb-1,zb+1,'bois');
+  }
+  const k=r/g2, yN=z=>yP+r+k*(z-ESC.zPal);
+  g.slope(ESC.x1-4,ESC.x1,ESC.zPal-2,yN(ESC.zPal-2)-8,ESC.zBas+2,yN(ESC.zBas+2)-8,26,'bois');   // limon
+}
+function amenagementRdc(g,y0,cut){
+  const Y=v=>y0+v;
+  // cuisine en U : colonnes et cuisson à gauche, évier sous la fenêtre, retour à droite
+  g.box(664,724,0+y0,Y(86),-6,178,'blanc'); g.box(664,726,Y(86),Y(90),-6,178,'plan');
+  g.box(670,718,Y(90),Y(91),112,176,'sombre');                                     // taque à induction
+  if (!cut){ g.box(664,712,Y(165),Y(175),114,174,'inox'); g.box(664,684,Y(175),Y(240),132,156,'inox'); }   // hotte
+  g.box(664,724,y0,cut?Y(100):Y(220),178,240,'chene'); g.box(724,725,Y(95),Y(150),184,234,'sombre');       // colonne four
+  g.box(664,724,y0,cut?Y(100):Y(185),246,310,'blanc');                              // frigo
+  g.box(724,929,y0,Y(86),-6,54,'blanc'); g.box(724,929,Y(86),Y(90),-6,56,'plan');
+  g.box(790,850,Y(89),Y(90.4),2,46,'inox'); g.box(794,846,Y(90.4),Y(90.6),6,42,'sombre');
+  g.cyl('y',[820,Y(90),4],1.6,26,'inox',10);
+  g.box(929,989,y0,Y(86),54,260,'blanc'); g.box(927,989,Y(86),Y(90),54,260,'plan');
+  for (const [a,b] of [[724,929]]) for (let x=a+50;x<b;x+=50) g.box(x-0.4,x+0.4,Y(4),Y(84),54,54.4,'gris clair');
+  // salle de bains 1 : double vasque, douche italienne vitrée
+  g.box(20,200,y0,Y(80),265,315,'blanc'); g.box(18,202,Y(80),Y(85),265,317,'plan');
+  for (const x of [65,155]) g.box(x-18,x+18,Y(85),Y(86),277,305,'blanc');
+  if (!cut) g.box(30,190,Y(130),Y(195),265,280,'miroir');
+  g.box(2,112,y0,Y(1),380,463,'blanc'); g.box(111,112,y0,cut?Y(100):Y(200),380,463,'verre');
+  if (!cut){ g.box(0,2,y0,Y(220),380,465,'carrelageSdb'); g.cyl('y',[20,Y(195),420],10,1,'inox',16); }
+  // wc suspendu
+  g.box(0,20,y0,Y(110),180,235,'carrelageSdb'); g.box(20,56,Y(32),Y(44),192,224,'blanc'); g.box(20,56,Y(44),Y(46),192,224,'blanc');
+  // chaufferie : chaudière, ballon, évier inox
+  g.cyl('y',[52,y0,48],30,cut?100:185,'blanc',24);
+  g.box(220,300,y0,Y(110),2,72,'gris clair'); g.box(220,300,Y(110),Y(116),2,72,'peinture1');
+  if (!cut) g.cyl('y',[260,Y(116),37],7,124,'metal',12);
+  g.box(120,210,Y(85),Y(88),-6,44,'inox'); for (const x of [124,204]) g.box(x,x+4,y0,Y(85),36,40,'bois');
+  // living : poêle à pellets, poutre et poteau
+  g.box(345,395,y0,Y(95),886,934,'noir'); g.box(347,393,Y(40),Y(80),884.6,886,'ecran');
+  g.cyl('y',[370,Y(95),910],7,cut?5:145,'metal',14);
+  if (!cut){ g.box(651,663,Y(216),Y(240),340,939,'chene'); }
+  g.box(651,663,y0,cut?Y(100):Y(216),634,646,'chene');
+}
+
+// ---------- étage ----------
+function etage(g,cut,ferme,grenierVisible){
+  const y0=NIV.etage.y0, plat=y0+230, yc=y0+100;
+  const haut = z => cut ? yc : Math.min(plat, yToit(z));
+  const brk=[TOIT.zF, TOIT.zF-(TOIT.faitage-plat)/TOIT.pente, TOIT.zF+(TOIT.faitage-plat)/TOIT.pente];
+  for (const w of ETAGE.ext){                                       // murs bas sous les rampants
+    const {core,inner}=couchesExt(w), zc=(w.z0+w.z1)/2;
+    murDroit(g,core,525,cut?yc:Math.min(600,yToit(w.cote==='z-'?w.z0:w.z1)+perp(17.5)),'bardage');
+    murDroit(g,inner,525,cut?yc:yToit(zc),'murInt');
+  }
+  for (const w of ETAGE.pignons){
+    const {core,inner}=couchesExt(w);
+    const topExt = z => cut ? yc : (grenierVisible ? yToit(z)+perp(17.5) : Math.min(plat, yToit(z)+perp(17.5)));
+    const topInt = z => cut ? yc : (grenierVisible ? yToit(z) : Math.min(plat, yToit(z)));
+    murProfil(g,core,525,topExt,'bardage',y0,brk);
+    murProfil(g,inner,525,topInt,'murInt',y0,brk);
+  }
+  for (const w of ETAGE.intX) murDroit(g,w,y0,haut((w.z0+w.z1)/2),'murInt');
+  for (const w of ETAGE.intZ) murProfil(g,w,y0,haut,'murInt',y0,brk);
+  for (const w of ETAGE.garde) murDroit(g,w,y0,y0+100,'lambrisMur');
+  amenagementEtage(g,y0,cut);
+  g.cyl('y',[370,500,910],7,cut?(yc-500):(yToit(910)-500),'metal',14);   // conduit du poêle (angle de la chambre 3)
+  // escalier escamotable déplié depuis la trappe
+  const T=ETAGE.trappe;
+  if (!cut){
+    for (const x of [T.x0+5,T.x1-9]) g.slope(x,x+4,T.z1+20,y0,T.z0+12,775,7,'bois');
+    for (let k=1;k<10;k++){ const t=k/10, z=T.z1+20+(T.z0+12-T.z1-20)*t, y=y0+250*t; g.box(T.x0+9,T.x1-9,y-1.5,y+1.5,z-6,z+6,'bois'); }
+  }
+  if (ferme){
+    const zA=brk[1], zB=brk[2];
+    g.slope(0,989,-6,yToit(-6)-perp(0.8),zA,plat-perp(0.8),1.5,'lambris');
+    g.slope(0,989,zB,plat-perp(0.8),939,yToit(939)-perp(0.8),1.5,'lambris');
+    dalle(g,0,989,zA+6,zB-6,plat,plat+20,[T],{m:'osb',top:'osb',bottom:'lambris',side:'osb'});
+    for (const v of ETAGE.velux){                                   // jour des fenêtres de toit
+      g.slope(v.x,v.x+78,v.z0,yToit(v.z0)-perp(1.8),v.z1,yToit(v.z1)-perp(1.8),0.6,'ciel');
+    }
+  }
+}
+function amenagementEtage(g,y0,cut){
+  const Y=v=>y0+v;
+  // salle de bains 2 : wc, cabine de douche, double vasque, sèche-serviettes
+  g.box(22,58,Y(36),Y(42),226,262,'blanc'); g.box(22,58,y0,Y(36),232,256,'blanc'); g.box(26,54,Y(42),cut?Y(60):Y(80),218,230,'blanc');
+  g.box(148,224,y0,Y(14),220,296,'blanc');
+  if (!cut){ g.box(148,149,Y(14),Y(205),220,296,'verre'); g.box(148,224,Y(14),Y(205),295,296,'verre'); }
+  g.box(15,165,y0,Y(80),404,454,'chene'); g.box(13,167,Y(80),Y(84),402,454,'sombre');
+  for (const x of [52,128]) g.box(x-17,x+17,Y(84),Y(85),414,442,'blanc');
+  if (!cut) g.box(221,225,Y(40),Y(160),320,375,'blanc');
+  // radiateurs sous les fenêtres
+  for (const [x0,x1,z0,z1] of [[1,9,640,720],[980,988,250,330],[980,988,620,700],[338,346,700,790]]) g.box(x0,x1,Y(15),Y(75),z0,z1,'blanc');
+}
+
+// ---------- grenier et toiture ----------
+function grenier(g,toit){
+  const T=ETAGE.trappe, yG=NIV.grenier.y0;
+  // trappe : cadre
+  for (const [a,b,c,d] of [[T.x0-4,T.x0,T.z0-4,T.z1+4],[T.x1,T.x1+4,T.z0-4,T.z1+4],[T.x0,T.x1,T.z0-4,T.z0],[T.x0,T.x1,T.z1,T.z1+4]]) g.box(a,b,yG,yG+4,c,d,'charpente');
+  // charpente : chevrons tous les 60 cm, pannes, poteaux, faîtière
+  for (let x=0; x<=983; x+=60){
+    g.slope(x,x+6,-60,yToit(-60)+perp(8),TOIT.zF,yToit(TOIT.zF)+perp(8),16,'charpente');
+    g.slope(x,x+6,TOIT.zF,yToit(TOIT.zF)+perp(8),992,yToit(992)+perp(8),16,'charpente');
+  }
+  g.box(0,989,TOIT.faitage-22,TOIT.faitage,TOIT.zF-7,TOIT.zF+7,'charpente');
+  for (const z of [344,588]){
+    const yp=yToit(z);
+    g.box(0,989,yp-20,yp,z-6,z+6,'charpente');
+    for (const x of [330,660]) g.box(x-6,x+6,yG,yp-20,z-6,z+6,'charpente');
+  }
+  if (!toit) return;
+  // couverture : écran sous toiture, ardoises, rive et faîtage
+  for (const [za,zb] of [[-60,TOIT.zF],[TOIT.zF,992]]){
+    g.slope(0,989,za,yToit(za)+perp(16.75),zb,yToit(zb)+perp(16.75),1.5,'membrane');
+    g.slope(-50,1039,za,yToit(za)+perp(19.5),zb,yToit(zb)+perp(19.5),4,'ardoise');
+  }
+  g.box(-50,1039,TOIT.faitage+perp(21.5)-2,TOIT.faitage+perp(21.5)+6,TOIT.zF-9,TOIT.zF+9,'sombre');
+  for (const v of ETAGE.velux){                                     // fenêtres de toit
+    g.slope(v.x-2,v.x+80,v.z0-2,yToit(v.z0-2)+perp(23),v.z1+2,yToit(v.z1+2)+perp(23),3,'alu');
+    g.slope(v.x+5,v.x+73,v.z0+5,yToit(v.z0+5)+perp(24.8),v.z1-5,yToit(v.z1-5)+perp(24.8),0.6,'verreToit');
+  }
+  g.cyl('y',[370,yToit(910)-10,910],8,perp(22)+70,'metal',14);      // sortie du conduit du poêle
+}
+
+// ---------- abords ----------
+function abords(g){
+  const yT=200;
+  for (const [x0,x1,z0,z1] of [[-1600,20,-1600,-20],[290,2600,-1600,-20],[20,290,-1600,-650],[-1600,2600,952,2550],[-1600,-20,-20,952],[1009,2600,-20,952]])
+    g.box(x0,x1,yT-60,yT,z0,z1,'herbe',{noBottom:true});
+  g.slope(20,290,-20,-4,-650,yT-5,10,'beton');                      // rampe vers le garage
+  g.box(20,290,-5,0,-20,0,'beton');
+  for (const [x0,x1] of [[14,24],[286,296]]){                       // murets en pierre sèche, plus hauts près du garage
+    for (let k=0;k<6;k++){ const z0=-650+k*105, z1=z0+105, yr=yT*((-20-(z0+z1)/2)/630); g.box(x0,x1,Math.max(0,yr-10),yT+10,z0,z1,'pierre'); }
+  }
+  g.box(330,990,yT,yT+4,952,1200,'beton');                          // terrasse
+}
+
+
 function buildScene(opts){
-  const g = new Geo(), H = MODEL.hauteur, Hc = (opts.mursBas || opts.enPlan) ? 100 : H;
+  const idx = NIV_ORDRE.indexOf(opts.niveau), coupe = opts.mursBas || opts.enPlan;
+  opts = {...opts, idx};
+  const g = new Geo(), H = MODEL.hauteur, Hc = (idx===0 && coupe) ? 100 : H;
 
   // terrain et sol
-  g.box(-1600,2600,-4,-3,-1600,2550,'terrain',{noBottom:true});
+  if (idx===0) g.box(-1600,2600,-4,-3,-1600,2550,'terrain',{noBottom:true});
+  else abords(g);
   g.box(-20,1009,-15,0,-20,952,'sol',{side:'coupe',noBottom:true});
+
+  // niveaux supérieurs
+  if (idx>=1) rdc(g, idx===1 && coupe, idx>=2 || (idx===1 && opts.plafond && !opts.enPlan));
+  if (idx>=2) etage(g, idx===2 && coupe, idx>=3 || (idx===2 && opts.plafond && !opts.enPlan), idx>=3);
+  if (idx>=3) grenier(g, idx===4 || (idx===3 && opts.plafond && !opts.enPlan));
 
   // murs
   for (const w of MODEL.walls){
@@ -488,8 +884,8 @@ function buildScene(opts){
     seg(cur,s1,0,Hc);
   }
 
-  // plafond (avec trémie de l'escalier)
-  if (opts.plafond && !opts.enPlan){
+  // plafond (avec trémie de l'escalier) : au sous-sol seul ; sinon c'est la dalle du rez-de-chaussée
+  if (idx===0 && opts.plafond && !opts.enPlan){
     const d = MODEL.dalle, T = MODEL.tremie, y0=H, y1=H+d, o={bottom:'plafond',side:'coupe',top:'dalle'};
     g.box(-20,T.x0,y0,y1,-20,952,'dalle',o);
     g.box(T.x1,1009,y0,y1,-20,952,'dalle',o);
@@ -859,8 +1255,8 @@ function vmc(g,Hc,opts){
   }
   // mur du palier au-dessus du niveau du plafond, avec les deux grilles extérieures
   if (Hc >= H){
-    g.box(449,677,H,360,-20,0,'blocs',{top:'coupe'});
-    for (const [x,y] of V.grilles){ g.box(x-15,x+15,y-15,y+15,-24,-20,'alu'); for (let k=-10;k<=10;k+=5) g.box(x-12,x+12,y+k-0.8,y+k+0.8,-25,-24,'gris'); }
+    if (opts.idx===0) g.box(449,677,H,360,-20,0,'blocs',{top:'coupe'});
+    for (const [x,y] of V.grilles){ g.box(x-10,x+10,y-10,y+10,-24,-20,'alu'); for (let k=-6;k<=6;k+=4) g.box(x-8,x+8,y+k-0.7,y+k+0.7,-25,-24,'gris'); }
   }
 }
 
@@ -1133,6 +1529,50 @@ function texBlocsTeinte(fond){
   for (const [y,off] of [[0,0],[128,128]]) for (let k=0;k<3;k++){ const px=(k*256+off)%512; x.fillRect(px,y,3,128); }
   return c;
 }
+function texBardage(){
+  const c=cv(512,512), x=c.getContext('2d'), R=rng(111), n=12, h=512/n;
+  for (let i=0;i<n;i++){
+    const t=0.85+R()*0.3, base=[118,104,88].map(v=>Math.min(255,v*t|0));
+    x.fillStyle=`rgb(${base})`; x.fillRect(0,i*h,512,h);
+    for (let k=0;k<26;k++){ x.strokeStyle=`rgba(${R()<.5?'60,50,40':'170,160,145'},${(0.08+R()*0.12).toFixed(2)})`; x.lineWidth=0.8+R()*1.6; const yy=i*h+R()*h; x.beginPath(); x.moveTo(0,yy); x.lineTo(512,yy+R()*3-1.5); x.stroke(); }
+    x.fillStyle='rgba(35,30,25,.55)'; x.fillRect(0,i*h+h-3,512,3);
+  }
+  return c;
+}
+function texLambris(){
+  const c=cv(512,512), x=c.getContext('2d'), n=12, w=512/n;
+  x.fillStyle='#f4f3ef'; x.fillRect(0,0,512,512);
+  for (let i=0;i<n;i++){ x.fillStyle='rgba(150,145,135,.35)'; x.fillRect(i*w,0,1.6,512); x.fillStyle='rgba(255,255,255,.6)'; x.fillRect(i*w+1.6,0,1,512); }
+  return c;
+}
+function texCarrelageRdc(){
+  const c=cv(512,512), x=c.getContext('2d'), R=rng(121);
+  x.fillStyle='#bdbcb7'; x.fillRect(0,0,512,512);
+  for (let i=0;i<2;i++) for (let j=0;j<2;j++){
+    const v=200+(R()*12|0); x.fillStyle=`rgb(${v},${v-1},${v-5})`; x.fillRect(i*256+2,j*256+2,252,252);
+    for (let k=0;k<1800;k++){ const s=R()<.5?150:240; x.fillStyle=`rgba(${s},${s},${s-4},.12)`; x.fillRect(i*256+2+R()*250,j*256+2+R()*250,2,2); }
+  }
+  return c;
+}
+function texOsb(){
+  const c=cv(512,512), x=c.getContext('2d'), R=rng(131);
+  x.fillStyle='#c9a46b'; x.fillRect(0,0,512,512);
+  for (let i=0;i<900;i++){ const v=0.75+R()*0.4; x.fillStyle=`rgba(${(190*v)|0},${(150*v)|0},${(95*v)|0},.75)`; x.save(); x.translate(R()*512,R()*512); x.rotate(R()*Math.PI); x.fillRect(-14,-4,28+R()*20,8+R()*5); x.restore(); }
+  x.fillStyle='rgba(90,70,40,.5)'; x.fillRect(0,0,512,2); x.fillRect(0,0,2,512);
+  return c;
+}
+function texArdoise(){
+  const c=cv(512,512), x=c.getContext('2d'), R=rng(141), rows=8, rh=512/rows;
+  x.fillStyle='#2f3337'; x.fillRect(0,0,512,512);
+  for (let r=0;r<rows;r++){ const off=(r%2)*32; for (let k=-1;k<9;k++){ const v=44+(R()*16|0); x.fillStyle=`rgb(${v},${v+3},${v+7})`; x.fillRect(k*64+off+1,r*rh+1,62,rh-2); } x.fillStyle='rgba(0,0,0,.35)'; x.fillRect(0,r*rh,512,2); }
+  return c;
+}
+function texPierre(){
+  const c=cv(512,512), x=c.getContext('2d'), R=rng(151);
+  x.fillStyle='#8c7550'; x.fillRect(0,0,512,512);
+  let y=0; while (y<512){ const h=30+R()*45; let px=-(R()*60); while (px<512){ const w=50+R()*90, v=0.85+R()*0.3; x.fillStyle=`rgb(${(205*v)|0},${(170*v)|0},${(110*v)|0})`; x.fillRect(px+3,y+3,w-6,h-6); px+=w; } y+=h; }
+  return c;
+}
 function texDalleMin(){
   const c=cv(512,512), x=c.getContext('2d'), R=rng(41);
   x.fillStyle='#ecebe6'; x.fillRect(0,0,512,512);
@@ -1191,6 +1631,7 @@ for (const [k,f] of Object.entries({ blocs:texBlocs, beton:texBeton, plafond:tex
   parquet:texParquet, tapis:texTapis, toile:texToile, muralSport:texMuralSport, pegboard:texPegboard, bache:texBache,
   blocsSauge:()=>texBlocsTeinte('#d9e8de'),
   tapisDecoupe:texTapisDecoupe, liege:texLiege,
+  bardage:texBardage, lambris:texLambris, carrelageRdc:texCarrelageRdc, osb:texOsb, ardoise:texArdoise, pierre:texPierre,
   artA:()=>texArt(3,'#f2ede2',['#2f5f6a','#c96f4a','#e3b04b']), artB:()=>texArt(5,'#1f3b4d',['#e9785a','#f3c46b','#9cc5c0']),
   artC:()=>texArt(7,'#faf6ee',['#d9433a','#3a74c9','#f0c23c','#222']), artD:()=>texArt(11,'#2b2b2b',['#f0c23c','#e9e2d4','#3fa35b']) })){
   const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
@@ -1213,7 +1654,7 @@ const S = {
   orbit:{ t:[495,40,466], yaw:-0.42, pitch:0.86, dist:1700 },
   plan:{ x:495, z:466, scale:0.5 },
   visite:{ x:154, z:880, yaw:0, pitch:-0.05 },
-  opts:{ plafond:false, mursBas:false, cotes:true, etiq:true, plaques:true, vmc:true, fauxPlafond:true, chaufferie:'pac' },
+  opts:{ plafond:false, mursBas:false, cotes:true, etiq:true, plaques:true, vmc:true, fauxPlafond:true, chaufferie:'pac', niveau:'maison' },
   measure:{ on:false, pts:[] },
   W:1, H:1, dpr:1, vp:null,
 };
@@ -1223,6 +1664,36 @@ const ROOM_VIEWS = {
   cave1: { x:833, z:40,  yaw:Math.PI },
 };
 
+// niveau affiché pour les pièces, la visite et le plan (« maison » = vue extérieure)
+const nivPieces = () => S.opts.niveau==='maison' ? (S.mode==='orbit' ? null : 'rdc') : S.opts.niveau;
+const nivVisite = () => S.opts.niveau==='maison' ? 'rdc' : S.opts.niveau;
+const piecesNiv = n => MODEL.rooms.filter(r => (r.niv||'ss') === n);
+function vueAuto(r){
+  if (ROOM_VIEWS[r.id]) return ROOM_VIEWS[r.id];
+  const lz=r.z1-r.z0, lx=r.x1-r.x0, n=r.niv||'ss';
+  const v = lz >= lx ? { x:(r.x0+r.x1)/2, z:r.z1-45, yaw:0 } : { x:r.x0+45, z:(r.z0+r.z1)/2, yaw:-Math.PI/2 };
+  if (n==='etage') v.z = Math.min(720, Math.max(200, v.z));        // sous les rampants : rester là où l'on tient debout
+  if (n==='grenier') v.z = TOIT.zF;
+  return v;
+}
+function mursNiv(n){
+  if (n==='rdc') return [...RDC.ext, ...RDC.int];
+  if (n==='etage') return [...ETAGE.ext, ...ETAGE.pignons, ...ETAGE.intX, ...ETAGE.intZ, ...ETAGE.garde];
+  if (n==='grenier') return [];
+  return MODEL.walls;
+}
+function renderChips(){
+  const el=document.getElementById('rooms'), n=nivPieces() || 'rdc', v=S.mode==='visite';
+  const liste = S.opts.niveau==='maison' && !v ? [] : piecesNiv(n);
+  el.innerHTML = (v ? '' : '<button type="button" data-room="all">Tout</button>') +
+    liste.map(r=>`<button type="button" data-room="${r.id}">${r.nom}</button>`).join('');
+  document.getElementById('rooms-label').textContent = v ? 'Se placer dans' : 'Cadrer sur';
+}
+function setNiveau(n){
+  S.opts.niveau=n;
+  for (const b of document.querySelectorAll('#niveaux button')) b.setAttribute('aria-pressed', String(b.dataset.niv===n));
+}
+
 function camera(){
   const a = S.W/S.H;
   if (S.mode==='plan'){
@@ -1231,7 +1702,7 @@ function camera(){
     return M4.mul(M4.ortho(-hw,hw,-hh,hh,10,6000),view);
   }
   if (S.mode==='visite'){
-    const v=S.visite, e=[v.x,160,v.z], f=[-Math.sin(v.yaw)*Math.cos(v.pitch),Math.sin(v.pitch),-Math.cos(v.yaw)*Math.cos(v.pitch)];
+    const v=S.visite, e=[v.x,NIV[nivVisite()].y0+(nivVisite()==='grenier'?140:160),v.z], f=[-Math.sin(v.yaw)*Math.cos(v.pitch),Math.sin(v.pitch),-Math.cos(v.yaw)*Math.cos(v.pitch)];
     return M4.mul(M4.persp(68*Math.PI/180,a,10,20000),M4.look(e,[e[0]+f[0],e[1]+f[1],e[2]+f[2]],[0,1,0]));
   }
   const o=S.orbit, cp=Math.cos(o.pitch);
@@ -1280,7 +1751,8 @@ function drawOverlay(){
   // cotes (vue en plan)
   if (S.mode==='plan' && S.opts.cotes){
     c.font = `500 12px ${CSSV('--font-mono')}`; c.textAlign='center'; c.textBaseline='middle';
-    for (const [ax,f,a,b,txt] of DIMS){
+    for (const [ax,f,a,b,txt,nv] of DIMS){
+      if ((nv||'ss') !== nivPieces()) continue;
       const p1 = project(ax==='x'?[a,0,f]:[f,0,a]), p2 = project(ax==='x'?[b,0,f]:[f,0,b]);
       if (!p1||!p2) continue;
       c.strokeStyle=ink; c.lineWidth=1;
@@ -1294,10 +1766,10 @@ function drawOverlay(){
   }
   if (S.opts.etiq){
     // pièces
-    const ici = S.mode==='visite' ? roomOf(S.visite.x,S.visite.z) : null;
-    for (const r of MODEL.rooms){
+    const ici = S.mode==='visite' ? roomOf(S.visite.x,S.visite.z) : null, nP = nivPieces();
+    for (const r of (nP ? piecesNiv(nP) : [])){
       if (ici && r!==ici) continue;
-      const p = project([r.etiquette[0], 2, r.etiquette[1]]);
+      const p = project([r.etiquette[0], NIV[nP].y0+2, r.etiquette[1]]);
       if (!p || p[0]<-60 || p[0]>S.W+60 || p[1]<-30 || p[1]>S.H+30) continue;
       c.textAlign='center'; c.textBaseline='alphabetic';
       c.font=`600 15px ${CSSV('--font-display')}`;
@@ -1313,10 +1785,11 @@ function drawOverlay(){
     for (const it of ITEM_LABELS){
       if (petitEcran) break;
       if (it.si && it.si !== S.opts.chaufferie) continue;
+      if ((it.niv||'ss') !== nP) continue;
       if (ici && roomOf(it.p[0],it.p[2])!==ici) continue;
       const enPlan = S.mode==='plan';
       if (enPlan && it.noPlan) continue;
-      const p = project(enPlan ? (it.plan || [it.p[0],0,it.p[2]]) : it.p);
+      const p = project(enPlan ? (it.plan || [it.p[0],NIV[nP].y0,it.p[2]]) : it.p);
       if (!p || p[0]<-100 || p[0]>S.W+20 || p[1]<-20 || p[1]>S.H+20) continue;
       const special = false, w=c.measureText(it.t).width+10;
       const x0 = (enPlan && it.gauche) ? p[0]-6-w : p[0]+6;
@@ -1341,7 +1814,7 @@ function drawOverlay(){
     }
   }
 }
-function roomOf(x,z){ return MODEL.rooms.find(r=>x>=r.x0-12&&x<=r.x1+12&&z>=r.z0-12&&z<=r.z1+12) || null; }
+function roomOf(x,z,n=nivPieces()){ return piecesNiv(n||'rdc').find(r=>x>=r.x0-12&&x<=r.x1+12&&z>=r.z0-12&&z<=r.z1+12) || null; }
 function roundRect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
 
 function resize(){
@@ -1363,9 +1836,10 @@ function fitPlan(){
   S.plan.z = 466 - (top/2)/S.plan.scale;
 }
 function fitOrbit(room){
-  const o=S.orbit, a=S.W/S.H;
-  if (!room || room==='all'){ o.t=[495,40,466]; o.dist = 1700*Math.max(1, (a<0.8 ? 1.15 : 1.35)/a); o.yaw=-0.42; o.pitch=0.86; }
-  else { const r=MODEL.rooms.find(x=>x.id===room); o.t=[(r.x0+r.x1)/2,40,(r.z0+r.z1)/2]; o.dist=1250*Math.max(1,1.1/a); }
+  const o=S.orbit, a=S.W/S.H, n=S.opts.niveau, y0 = n==='maison' ? 0 : NIV[n].y0;
+  if (n==='maison' && (!room || room==='all')){ o.t=[495,430,466]; o.dist = 2300*Math.max(1, (a<0.8 ? 1.15 : 1.35)/a); o.yaw=-0.62; o.pitch=0.36; }
+  else if (!room || room==='all'){ o.t=[495,y0+40,466]; o.dist = 1700*Math.max(1, (a<0.8 ? 1.15 : 1.35)/a); o.yaw=-0.42; o.pitch=0.86; }
+  else { const r=MODEL.rooms.find(x=>x.id===room); o.t=[(r.x0+r.x1)/2,y0+40,(r.z0+r.z1)/2]; o.dist=1250*Math.max(1,1.1/a); }
   if (S.W>900 && !panelReduit()){ // décale la maquette à droite du panneau
     const sh = 150/S.W*o.dist*0.75; o.t=[o.t[0]-Math.cos(o.yaw)*sh,o.t[1],o.t[2]+Math.sin(o.yaw)*sh];
   }
@@ -1375,8 +1849,9 @@ function setMode(m){
   for (const b of document.querySelectorAll('#modes button')) b.setAttribute('aria-pressed', String(b.dataset.mode===m));
   document.getElementById('pad').classList.toggle('on', m==='visite');
   document.getElementById('measure').hidden = m!=='plan';
-  document.getElementById('rooms-label').textContent = m==='visite' ? 'Se placer dans' : 'Cadrer sur';
-  document.querySelector('#rooms [data-room="all"]').hidden = m==='visite';
+  if (m!=='orbit' && S.opts.niveau==='maison') setNiveau('rdc');
+  if (m==='visite'){ const r=piecesNiv(nivVisite())[0]; if (r && !roomOf(S.visite.x,S.visite.z,nivVisite())) Object.assign(S.visite, vueAuto(r), {pitch:-0.05}); }
+  renderChips();
   if (m!=='plan'){ S.measure.on=false; syncMeasure(); }
   if (m==='plan') fitPlan();
   if (m==='visite'){
@@ -1405,13 +1880,22 @@ document.getElementById('rooms').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return; const id=b.dataset.room;
   if (S.mode==='orbit') fitOrbit(id);
   else if (S.mode==='plan'){ if(id==='all') fitPlan(); else { const r=MODEL.rooms.find(x=>x.id===id); S.plan.x=(r.x0+r.x1)/2-panelOffset()/S.plan.scale; S.plan.z=(r.z0+r.z1)/2; S.plan.scale=Math.min((S.W-(S.W>900?320:40))/500,(S.H-60)/1000); S.plan.x=(r.x0+r.x1)/2-panelOffset()/S.plan.scale; } }
-  else if (ROOM_VIEWS[id]) Object.assign(S.visite, ROOM_VIEWS[id], {pitch:-0.05});
+  else { const r=MODEL.rooms.find(x=>x.id===id); if (r) Object.assign(S.visite, vueAuto(r), {pitch:-0.05}); }
   dirty=true;
 });
 for (const [id,key,rb] of [['t-plafond','plafond',1],['t-murs','mursBas',1],['t-cotes','cotes',0],['t-etiq','etiq',0],['t-plaques','plaques',1],['t-vmc','vmc',1],['t-fp','fauxPlafond',1]]){
   const el=document.getElementById(id); el.checked=S.opts[key];
   el.addEventListener('change',()=>{ S.opts[key]=el.checked; if(rb) rebuild(); document.getElementById('legend').hidden=!S.opts.vmc; dirty=true; });
 }
+document.getElementById('niveaux').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return; const n=b.dataset.niv;
+  if (n==='maison' && S.mode!=='orbit') setMode('orbit');
+  setNiveau(n);
+  if (S.mode==='orbit') fitOrbit('all');
+  else if (S.mode==='plan') fitPlan();
+  else { const r=piecesNiv(nivVisite())[0]; if (r) Object.assign(S.visite, vueAuto(r), {pitch:-0.05}); }
+  renderChips(); rebuild(); dirty=true;
+});
 document.getElementById('chauff').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   S.opts.chaufferie=b.dataset.v;
@@ -1490,9 +1974,9 @@ function pan(dx,dy){
 
 /* marche en visite, avec collisions simples contre les murs */
 function blocked(x,z){
-  const R=18;
-  if (x<R||x>989-R||z<R||z>932-R) return true;
-  for (const w of MODEL.walls){
+  const R=18, n=nivVisite(), zMin = n==='ss' ? 0 : -6, zMax = n==='ss' ? 932 : 939;
+  if (x<R||x>989-R||z<zMin+R||z>zMax-R) return true;
+  for (const w of mursNiv(n)){
     if (x<w.x0-R||x>w.x1+R||z<w.z0-R||z>w.z1+R) continue;
     const ax=wallAxis(w), s= ax==='x'?x:z;
     if ((w.openings||[]).some(o=>s>o.from+R*0.6&&s<o.to-R*0.6)) continue;
@@ -1552,7 +2036,7 @@ function setPanelReduit(c){
 toggleBtn.addEventListener('click', () => setPanelReduit(!panelReduit()));
 if (window.matchMedia && window.matchMedia('(max-width:640px)').matches) setPanelReduit(true);
 
-resize(); fitOrbit('all'); fitPlan(); rebuild(); hint();
+resize(); renderChips(); fitOrbit('all'); fitPlan(); rebuild(); hint();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ dirty=true; });
 requestAnimationFrame(frame);
 window.__cave = { S, setMode, fitOrbit, rebuild, draw };
