@@ -563,6 +563,7 @@ RDC.intProjet = RDC.int.map(w => {
   if (w.x0===0 && w.z0===144) return { x0:0, x1:146, z0:144, z1:154 };                       // seul reste le mur au-dessus du WC
   if (w.x0===322 && w.z0===-6) return { x0:322, x1:334, z0:-6, z1:265, openings:[{from:172,to:252,h:204,type:'porte'}] };   // nouvelle porte depuis le hall
   if (w.x0===322 && w.z0===265) return { x0:322, x1:334, z0:265, z1:939 };                    // porte vers le living murée
+  if (w.x0===0 && (w.z0===257 || w.z0===465)) return { ...w, openings: w.openings.map(o => ({...o, type:'galandage'})) };   // portes de la salle de bains à galandage
   return w;
 });
 RDC.projet = false;
@@ -633,8 +634,12 @@ ITEM_LABELS.push(
   { t:'Porte du living murée', p:[328,470,840], niv:'rdc', rdcSi:'projet' },
   { t:'Mur ouvert (chaufferie libérée)', p:[234,470,149], niv:'rdc', rdcSi:'projet' },
   { t:'Évier et plan de travail', p:[170,345,25], niv:'rdc' },
-  { t:'Douche italienne', p:[55,300,420], niv:'rdc' },
-  { t:'Double lavabo', p:[110,355,290], niv:'rdc' },
+  { t:'Douche italienne', p:[55,300,420], niv:'rdc', rdcSi:'actuel' },
+  { t:'Double lavabo', p:[110,355,290], niv:'rdc', rdcSi:'actuel' },
+  { t:'Douche à l\'italienne (2 × 0,9 m)', p:[40,330,300], niv:'rdc', rdcSi:'projet' },
+  { t:'Cloison + double vasque', p:[135,355,400], niv:'rdc', rdcSi:'projet' },
+  { t:'Porte à galandage', p:[265,460,261], niv:'rdc', rdcSi:'projet' },
+  { t:'Porte à galandage', p:[269,460,470], niv:'rdc', rdcSi:'projet' },
   { t:'WC suspendu', p:[40,320,208], niv:'rdc' },
   { t:'Baies coulissantes', p:[533,485,939], niv:'rdc' },
   { t:'Escalier escamotable', p:[395,690,350], niv:'etage' },
@@ -651,6 +656,12 @@ function bAx(g,ax,a0,a1,y0,y1,c0,c1,m,o){ if (a1-a0<.3||y1-y0<.3||c1-c0<.05) ret
 function menuiserie(g,ax,c0,c1,a0,a1,yb,yt,type){
   if (!type || type==='aucun' || yt-yb < 5) return;
   const cm=(c0+c1)/2, B=(p,q,y0,y1,d0,d1,m)=>bAx(g,ax,p,q,y0,y1,d0,d1,m);
+  if (type==='galandage'){
+    B(a0,a0+2,yb,yt,cm-6,cm+6,'blanc'); B(a1-2,a1,yb,yt,cm-6,cm+6,'blanc'); B(a0,a1,yt-2,yt,cm-6,cm+6,'blanc');
+    B(a0+2,a0+5,yb,yt-2,cm-2,cm+2,'blanc');                                            // chant du vantail rentré
+    B(a0+2.5,a0+4.5,yb+95,yb+110,cm-2.6,cm+2.6,'inox');                                // tirage encastré
+    return;
+  }
   if (type==='porte'){
     B(a0+1,a1-1,yb,yt-1,cm-2,cm+2,'blanc');
     for (const s of [1,-1]) B(a1-13,a1-5,yb+98,yb+102,s>0?cm+2:cm-4.5,s>0?cm+4.5:cm-2,'inox');
@@ -755,12 +766,27 @@ function amenagementRdc(g,y0,cut){
   g.cyl('y',[820,Y(90),4],1.6,26,'inox',10);
   g.box(929,989,y0,Y(86),54,260,'blanc'); g.box(927,989,Y(86),Y(90),54,260,'plan');
   for (const [a,b] of [[724,929]]) for (let x=a+50;x<b;x+=50) g.box(x-0.4,x+0.4,Y(4),Y(84),54,54.4,'gris clair');
+  if (RDC.projet){
+    // salle de bains projet : cloison technique avec double vasque, douche à l'italienne derrière sur toute la largeur
+    g.box(0,322,y0,y0+0.6,265,465,'carrelageSdb');                                     // grands carreaux sombres
+    g.box(92,107,y0,cut?Y(100):Y(200),335,465,'murInt'); g.box(91.4,92,y0+0.6,cut?Y(100):Y(200),335,465,'carrelageSdb');
+    g.box(4,12,y0+0.6,y0+0.9,275,455,'inox');                                          // caniveau
+    if (!cut){
+      g.box(0,1.5,y0,Y(220),265,465,'carrelageSdb');
+      g.cyl('y',[6,Y(95),400],1.6,115,'inox',10); g.box(4,26,Y(208),Y(210),398,402,'inox'); g.cyl('y',[24,Y(206),400],12,1.5,'inox',20);   // colonne de douche
+      g.box(107,108,Y(108),Y(192),346,454,'miroir'); g.box(107,109,Y(193),Y(196),346,454,'neon');
+      g.box(115,170,Y(30),Y(150),265,269,'blanc');                                     // sèche-serviettes
+    }
+    g.box(107,155,Y(40),Y(85),342,458,'chene'); g.box(107,157,Y(85),Y(88),340,460,'blanc');   // meuble suspendu + plan vasque
+    for (const z of [372,428]) { g.box(118,148,Y(88),Y(89),z-18,z+18,'blanc'); if (!cut) g.cyl('y',[111,Y(88),z],1.5,18,'inox',8); }
+  } else {
   // salle de bains 1 : double vasque, douche italienne vitrée
   g.box(20,200,y0,Y(80),265,315,'blanc'); g.box(18,202,Y(80),Y(85),265,317,'plan');
   for (const x of [65,155]) g.box(x-18,x+18,Y(85),Y(86),277,305,'blanc');
   if (!cut) g.box(30,190,Y(130),Y(195),265,280,'miroir');
   g.box(2,112,y0,Y(1),380,463,'blanc'); g.box(111,112,y0,cut?Y(100):Y(200),380,463,'verre');
   if (!cut){ g.box(0,2,y0,Y(220),380,465,'carrelageSdb'); g.cyl('y',[20,Y(195),420],10,1,'inox',16); }
+  }
   // wc suspendu
   g.box(0,20,y0,Y(110),180,235,'carrelageSdb'); g.box(20,56,Y(32),Y(44),192,224,'blanc'); g.box(20,56,Y(44),Y(46),192,224,'blanc');
   // chaufferie : chaudière, ballon, évier inox
