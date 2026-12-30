@@ -134,6 +134,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     </div>
 
     <div>
+      <p class="label">Chaufferie du rez-de-chaussée</p>
+      <div class="seg seg2" id="rdcplan">
+        <button type="button" data-v="actuel" aria-pressed="true">Actuelle</button>
+        <button type="button" data-v="projet" aria-pressed="false">Projet ouvert</button>
+      </div>
+    </div>
+
+    <div>
       <p class="label">Coin du garage</p>
       <div class="seg seg2" id="chauff">
         <button type="button" data-v="cuve" aria-pressed="false">Cuve à mazout</button>
@@ -550,6 +558,15 @@ const RDC = {
     { x0:575, x1:652, z0:217, z1:225, openings:[{from:577,to:650,h:204,type:'porte'}] },   // porte de la descente de cave
   ],
 };
+// Projet : PAC et ballon au sous-sol, chaufferie ouverte sur le dégagement, porte depuis le hall, porte du living vers la chambre 1 murée
+RDC.intProjet = RDC.int.map(w => {
+  if (w.x0===0 && w.z0===144) return { x0:0, x1:146, z0:144, z1:154 };                       // seul reste le mur au-dessus du WC
+  if (w.x0===322 && w.z0===-6) return { x0:322, x1:334, z0:-6, z1:265, openings:[{from:172,to:252,h:204,type:'porte'}] };   // nouvelle porte depuis le hall
+  if (w.x0===322 && w.z0===265) return { x0:322, x1:334, z0:265, z1:939 };                    // porte vers le living murée
+  return w;
+});
+RDC.projet = false;
+const rdcInt = () => RDC.projet ? RDC.intProjet : RDC.int;
 const ETAGE = {
   ext: [
     { x0:-20, x1:1009, z0:-20, z1:-6, cote:'z-' },        // murs bas sous la toiture (jambettes)
@@ -610,8 +627,11 @@ ITEM_LABELS.push(
   { t:'Descente vers la cave', p:[613,470,221], niv:'rdc', gauche:true },
   { t:'Poêle à pellets', p:[368,365,640], niv:'rdc' },
   { t:'Poutre et poteau en bois', p:[657,470,640], niv:'rdc' },
-  { t:'Chaudière', p:[40,375,35], niv:'rdc' },
-  { t:'Ballon d\'eau chaude', p:[33,445,112], niv:'rdc' },
+  { t:'Chaudière', p:[40,375,35], niv:'rdc', rdcSi:'actuel' },
+  { t:'Ballon d\'eau chaude', p:[33,445,112], niv:'rdc', rdcSi:'actuel' },
+  { t:'Nouvelle porte depuis le hall', p:[328,470,212], niv:'rdc', rdcSi:'projet' },
+  { t:'Porte du living murée', p:[328,470,840], niv:'rdc', rdcSi:'projet' },
+  { t:'Mur ouvert (chaufferie libérée)', p:[234,470,149], niv:'rdc', rdcSi:'projet' },
   { t:'Évier et plan de travail', p:[170,345,25], niv:'rdc' },
   { t:'Douche italienne', p:[55,300,420], niv:'rdc' },
   { t:'Double lavabo', p:[110,355,290], niv:'rdc' },
@@ -702,7 +722,7 @@ function rdc(g,cut,ferme){
   dalle(g,0,989,-6,939,240,260,[trou],{m:'carrelageRdc',top:'carrelageRdc',bottom:'plafond',side:'coupe'});
   g.box(0,322,260,260.5,475,939,'parquet');                                        // chambre 1 : parquet
   for (const w of RDC.ext){ const {core,inner}=couchesExt(w); murDroit(g,core,240,cut?yt:525,'bardage',y0); murDroit(g,inner,y0,yt,'murInt',y0); }
-  for (const w of RDC.int) murDroit(g,w,y0,yt,'murInt');
+  for (const w of rdcInt()) murDroit(g,w,y0,yt,'murInt');
   if (ferme) dalle(g,0,989,-6,939,500,525,[trou],{m:'lambris',top:'parquet',bottom:'lambris',side:'coupe'});
   escalierRdc(g);
   amenagementRdc(g,y0,cut);
@@ -745,9 +765,11 @@ function amenagementRdc(g,y0,cut){
   g.box(0,20,y0,Y(110),180,235,'carrelageSdb'); g.box(20,56,Y(32),Y(44),192,224,'blanc'); g.box(20,56,Y(44),Y(46),192,224,'blanc');
   // chaufferie : chaudière, ballon, évier inox
   // vu depuis la porte : ballon contre le mur de gauche au fond, chaudière au fond à droite, évier sous la fenêtre
+  if (!RDC.projet){
   g.cyl('y',[33,y0,112],30,cut?100:185,'blanc',24);                                   // ballon (Vitocell)
   g.box(2,72,y0,Y(4),2,68,'gris'); g.box(4,70,Y(4),Y(110),5,65,'gris clair'); g.box(4,70,Y(110),Y(116),5,65,'peinture1');   // chaudière sur socle
-  if (!cut){
+  }
+  if (!cut && !RDC.projet){
     g.cyl('y',[22,Y(116),30],7,124,'blanc',12);                                       // conduit de fumée
     g.box(0,22,Y(140),Y(200),12,58,'noir');                                           // groupe hydraulique au mur
   }
@@ -869,6 +891,7 @@ function buildScene(opts){
   g.box(-20,1009,-15,0,-20,952,'sol',{side:'coupe',noBottom:true});
 
   // niveaux supérieurs
+  RDC.projet = opts.rdcPlan==='projet';
   if (idx>=1) rdc(g, idx===1 && coupe, idx>=2 || (idx===1 && opts.plafond && !opts.enPlan));
   if (idx>=2) etage(g, idx===2 && coupe, idx>=3 || (idx===2 && opts.plafond && !opts.enPlan), idx>=3);
   if (idx>=3) grenier(g, idx===4 || (idx===3 && opts.plafond && !opts.enPlan));
@@ -1663,7 +1686,7 @@ const S = {
   orbit:{ t:[495,40,466], yaw:-0.42, pitch:0.86, dist:1700 },
   plan:{ x:495, z:466, scale:0.5 },
   visite:{ x:154, z:880, yaw:0, pitch:-0.05 },
-  opts:{ plafond:false, mursBas:false, cotes:true, etiq:true, plaques:true, vmc:true, fauxPlafond:true, chaufferie:'pac', niveau:'maison' },
+  opts:{ plafond:false, mursBas:false, cotes:true, etiq:true, plaques:true, vmc:true, fauxPlafond:true, chaufferie:'pac', niveau:'maison', rdcPlan:'actuel' },
   measure:{ on:false, pts:[] },
   W:1, H:1, dpr:1, vp:null,
 };
@@ -1686,7 +1709,7 @@ function vueAuto(r){
   return v;
 }
 function mursNiv(n){
-  if (n==='rdc') return [...RDC.ext, ...RDC.int];
+  if (n==='rdc') return [...RDC.ext, ...rdcInt()];
   if (n==='etage') return [...ETAGE.ext, ...ETAGE.pignons, ...ETAGE.intX, ...ETAGE.intZ, ...ETAGE.garde];
   if (n==='grenier') return [];
   return MODEL.walls;
@@ -1794,6 +1817,7 @@ function drawOverlay(){
     for (const it of ITEM_LABELS){
       if (petitEcran) break;
       if (it.si && it.si !== S.opts.chaufferie) continue;
+      if (it.rdcSi && it.rdcSi !== S.opts.rdcPlan) continue;
       if ((it.niv||'ss') !== nP) continue;
       if (ici && roomOf(it.p[0],it.p[2])!==ici) continue;
       const enPlan = S.mode==='plan';
@@ -1909,7 +1933,26 @@ document.getElementById('chauff').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   S.opts.chaufferie=b.dataset.v;
   for (const x of document.querySelectorAll('#chauff button')) x.setAttribute('aria-pressed',String(x===b));
+  if (S.opts.chaufferie==='cuve' && S.opts.rdcPlan==='projet'){        // avec la cuve, la chaudière au mazout reste au rez-de-chaussée
+    S.opts.rdcPlan='actuel';
+    for (const x of document.querySelectorAll('#rdcplan button')) x.setAttribute('aria-pressed',String(x.dataset.v==='actuel'));
+    nomChaufferie(); renderChips();
+  }
   rebuild();
+});
+function nomChaufferie(){
+  const r=MODEL.rooms.find(x=>x.id==='chaufferie');
+  if (S.opts.rdcPlan==='projet'){ r.nom='Pièce agrandie'; r.surface='≈ 6,7 m²'; } else { r.nom='Chaufferie'; r.surface='5 m²'; }
+}
+document.getElementById('rdcplan').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  S.opts.rdcPlan=b.dataset.v;
+  for (const x of document.querySelectorAll('#rdcplan button')) x.setAttribute('aria-pressed',String(x===b));
+  if (S.opts.rdcPlan==='projet' && S.opts.chaufferie!=='pac'){          // le projet suppose la PAC et le ballon au sous-sol
+    S.opts.chaufferie='pac';
+    for (const x of document.querySelectorAll('#chauff button')) x.setAttribute('aria-pressed',String(x.dataset.v==='pac'));
+  }
+  nomChaufferie(); renderChips(); rebuild();
 });
 function syncMeasure(){ const b=document.getElementById('measure'); b.setAttribute('aria-pressed',String(S.measure.on)); glc.classList.toggle('measuring',S.measure.on); if(!S.measure.on) S.measure.pts=[]; hint(); dirty=true; }
 document.getElementById('measure').addEventListener('click',()=>{ S.measure.on=!S.measure.on; syncMeasure(); });
