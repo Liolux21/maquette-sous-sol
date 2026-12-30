@@ -41,6 +41,8 @@ body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-
 .seg button{appearance:none;border:0;background:transparent;font:500 13px var(--font-body);padding:8px 4px;color:var(--ink);cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
 .seg2{grid-template-columns:1fr 1fr}
+.seg3{grid-template-columns:repeat(3,auto)}
+.seg3 button{font-size:12.5px;padding:8px 4px}
 .seg5{grid-template-columns:repeat(5,auto)}
 .seg5 button{font-size:12px;padding:8px 2px}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
@@ -138,6 +140,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       <div class="seg seg2" id="rdcplan">
         <button type="button" data-v="actuel" aria-pressed="true">Actuelle</button>
         <button type="button" data-v="projet" aria-pressed="false">Projet ouvert</button>
+      </div>
+    </div>
+
+    <div>
+      <p class="label">Poêle à pellets</p>
+      <div class="seg seg3" id="poele">
+        <button type="button" data-v="actuel" aria-pressed="true">Actuel</button>
+        <button type="button" data-v="porte" aria-pressed="false">Près de la porte</button>
+        <button type="button" data-v="baies" aria-pressed="false">Coin des baies</button>
       </div>
     </div>
 
@@ -567,6 +578,13 @@ RDC.intProjet = RDC.int.map(w => {
   return w;
 });
 RDC.projet = false;
+// poêle à pellets : emplacement actuel et deux projets ; conduit vertical jusqu'au-dessus du toit
+const POELE = {
+  actuel: { box:[344,392,615,665], ecran:[392,393.4,622,658], tuyau:[358,640], sortie:70 },               // contre le mur de la chambre 1
+  porte:  { box:[535,585,342,390], ecran:[541,579,390,391.4], tuyau:[560,368], sortie:70 },               // contre le mur du hall, à droite de la porte du living
+  baies:  { box:[928,978,886,934], ecran:[934,972,884.6,886], tuyau:[953,920], sortie:150 },              // dans le coin à gauche des baies (vu de l'intérieur)
+};
+RDC.poele = 'actuel';
 const rdcInt = () => RDC.projet ? RDC.intProjet : RDC.int;
 const ETAGE = {
   ext: [
@@ -626,7 +644,7 @@ ITEM_LABELS.push(
   { t:'Porte d\'entrée', p:[430,485,-6], niv:'rdc' },
   { t:'Escalier vers l\'étage', p:[530,350,150], niv:'rdc' },
   { t:'Descente vers la cave', p:[613,470,221], niv:'rdc', gauche:true },
-  { t:'Poêle à pellets', p:[368,365,640], niv:'rdc' },
+  { t:'Poêle à pellets', p:[368,365,640], niv:'rdc', id:'poele' },
   { t:'Poutre et poteau en bois', p:[657,470,640], niv:'rdc' },
   { t:'Chaudière', p:[40,375,35], niv:'rdc', rdcSi:'actuel' },
   { t:'Ballon d\'eau chaude', p:[33,445,112], niv:'rdc', rdcSi:'actuel' },
@@ -805,8 +823,9 @@ function amenagementRdc(g,y0,cut){
   for (const x of [118,256]) g.box(x,x+5,y0,Y(85),48,53,'bois');                      // pieds en bois
   if (!cut) for (const x of [158,185]) g.cyl('y',[x,Y(89),2],1.5,28,'inox',8);        // robinets
   // living : poêle à pellets, poutre et poteau
-  g.box(344,392,y0,Y(110),615,665,'noir'); g.box(392,393.4,Y(45),Y(85),622,658,'ecran');   // contre le mur de la chambre 1, vers le milieu
-  g.cyl('y',[358,Y(110),640],7,cut?5:130,'metal',14);
+  { const P=POELE[RDC.poele], [a,b,c,d]=P.box, [e,f,h,k]=P.ecran;
+    g.box(a,b,y0,Y(110),c,d,'noir'); g.box(e,f,Y(45),Y(85),h,k,'ecran');
+    g.cyl('y',[P.tuyau[0],Y(110),P.tuyau[1]],7,cut?5:130,'metal',14); }
   if (!cut){ g.box(651,663,Y(216),Y(240),340,939,'chene'); }
   g.box(651,663,y0,cut?Y(100):Y(216),634,646,'chene');
 }
@@ -832,7 +851,7 @@ function etage(g,cut,ferme,grenierVisible){
   for (const w of ETAGE.intZ) murProfil(g,w,y0,haut,'murInt',y0,brk);
   for (const w of ETAGE.garde) murDroit(g,w,y0,y0+100,'lambrisMur');
   amenagementEtage(g,y0,cut);
-  g.cyl('y',[358,500,640],7,cut?(yc-500):(yToit(640)-500),'metal',14);   // conduit du poêle (contre le mur de la chambre 3)
+  { const [tx,tz]=POELE[RDC.poele].tuyau; g.cyl('y',[tx,500,tz],7,cut?Math.min(yc,yToit(tz))-500:(yToit(tz)-500),'metal',14); }   // conduit du poêle
   // escalier escamotable déplié depuis la trappe
   const T=ETAGE.trappe;
   if (!cut){
@@ -889,7 +908,7 @@ function grenier(g,toit){
     g.slope(v.x-2,v.x+80,v.z0-2,yToit(v.z0-2)+perp(23),v.z1+2,yToit(v.z1+2)+perp(23),3,'alu');
     g.slope(v.x+5,v.x+73,v.z0+5,yToit(v.z0+5)+perp(24.8),v.z1-5,yToit(v.z1-5)+perp(24.8),0.6,'verreToit');
   }
-  g.cyl('y',[358,yToit(640)-10,640],8,perp(22)+70,'metal',14);      // sortie du conduit du poêle
+  { const P=POELE[RDC.poele], [tx,tz]=P.tuyau; g.cyl('y',[tx,yToit(tz)-10,tz],8,perp(22)+P.sortie,'metal',14); }   // sortie du conduit du poêle
 }
 
 // ---------- abords ----------
@@ -917,7 +936,7 @@ function buildScene(opts){
   g.box(-20,1009,-15,0,-20,952,'sol',{side:'coupe',noBottom:true});
 
   // niveaux supérieurs
-  RDC.projet = opts.rdcPlan==='projet';
+  RDC.projet = opts.rdcPlan==='projet'; RDC.poele = opts.poele || 'actuel';
   if (idx>=1) rdc(g, idx===1 && coupe, idx>=2 || (idx===1 && opts.plafond && !opts.enPlan));
   if (idx>=2) etage(g, idx===2 && coupe, idx>=3 || (idx===2 && opts.plafond && !opts.enPlan), idx>=3);
   if (idx>=3) grenier(g, idx===4 || (idx===3 && opts.plafond && !opts.enPlan));
@@ -1712,7 +1731,7 @@ const S = {
   orbit:{ t:[495,40,466], yaw:-0.42, pitch:0.86, dist:1700 },
   plan:{ x:495, z:466, scale:0.5 },
   visite:{ x:154, z:880, yaw:0, pitch:-0.05 },
-  opts:{ plafond:false, mursBas:false, cotes:true, etiq:true, plaques:true, vmc:true, fauxPlafond:true, chaufferie:'pac', niveau:'maison', rdcPlan:'actuel' },
+  opts:{ plafond:false, mursBas:false, cotes:true, etiq:true, plaques:true, vmc:true, fauxPlafond:true, chaufferie:'pac', niveau:'maison', rdcPlan:'actuel', poele:'actuel' },
   measure:{ on:false, pts:[] },
   W:1, H:1, dpr:1, vp:null,
 };
@@ -1979,6 +1998,14 @@ document.getElementById('rdcplan').addEventListener('click',e=>{
     for (const x of document.querySelectorAll('#chauff button')) x.setAttribute('aria-pressed',String(x.dataset.v==='pac'));
   }
   nomChaufferie(); renderChips(); rebuild();
+});
+document.getElementById('poele').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  S.opts.poele=b.dataset.v;
+  for (const x of document.querySelectorAll('#poele button')) x.setAttribute('aria-pressed',String(x===b));
+  const P=POELE[S.opts.poele], it=ITEM_LABELS.find(i=>i.id==='poele');
+  it.p=[(P.box[0]+P.box[1])/2, 365, (P.box[2]+P.box[3])/2];
+  rebuild();
 });
 function syncMeasure(){ const b=document.getElementById('measure'); b.setAttribute('aria-pressed',String(S.measure.on)); glc.classList.toggle('measuring',S.measure.on); if(!S.measure.on) S.measure.pts=[]; hint(); dirty=true; }
 document.getElementById('measure').addEventListener('click',()=>{ S.measure.on=!S.measure.on; syncMeasure(); });
