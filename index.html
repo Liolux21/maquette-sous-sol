@@ -581,7 +581,7 @@ RDC.projet = false;
 // poêle à pellets : emplacement actuel et deux projets ; conduit vertical jusqu'au-dessus du toit
 const POELE = {
   actuel: { box:[344,392,615,665], ecran:[392,393.4,622,658], tuyau:[358,640], sortie:70 },               // contre le mur de la chambre 1
-  porte:  { box:[541,593,432,482], ecran:[547,587,482,483.4], tuyau:[567,416], sortie:70, coffrage:true },   // centré entre la porte du living et l'angle cuisine, avancé devant un coffrage ; à l'étage le conduit longe le mur de la chambre 3               // dans l'angle mur du hall / ligne de la poutre ; à l'étage le conduit longe le mur de la chambre 2, juste après sa porte
+  porte:  { box:[588,640,432,482], ecran:[594,634,482,483.4], tuyau:[614,416], sortie:70, coffrage:true },   // centré entre la porte du living et l'angle cuisine, avancé devant un coffrage ; à l'étage le conduit longe le mur de la chambre 3               // dans l'angle mur du hall / ligne de la poutre ; à l'étage le conduit longe le mur de la chambre 2, juste après sa porte
   baies:  { box:[928,978,886,934], ecran:[934,972,884.6,886], tuyau:[953,920], sortie:150 },              // dans le coin à gauche des baies (vu de l'intérieur)
 };
 RDC.poele = 'actuel';
@@ -646,7 +646,8 @@ ITEM_LABELS.push(
   { t:'Descente vers la cave', p:[613,470,221], niv:'rdc', gauche:true },
   { t:'Poêle à pellets', p:[368,365,640], niv:'rdc', id:'poele' },
   { t:'Poutre et poteau en bois', p:[657,470,640], niv:'rdc' },
-  { t:'Placard (porte côté cuisine)', p:[618,450,370], niv:'rdc', poeleSi:'porte' },
+  { t:'Placard (porte côté cuisine)', p:[665,450,372], niv:'rdc', poeleSi:'porte' },
+  { t:'Étagères d\'angle', p:[535,440,365], niv:'rdc', poeleSi:'porte' },
   { t:'Chaudière', p:[40,375,35], niv:'rdc', rdcSi:'actuel' },
   { t:'Ballon d\'eau chaude', p:[33,445,112], niv:'rdc', rdcSi:'actuel' },
   { t:'Nouvelle porte depuis le hall', p:[328,470,212], niv:'rdc', rdcSi:'projet' },
@@ -828,14 +829,24 @@ function amenagementRdc(g,y0,cut){
     g.box(a,b,y0,Y(110),c,d,'noir'); g.box(e,f,Y(45),Y(85),h,k,'ecran');
     if (!P.coffrage) g.cyl('y',[P.tuyau[0],Y(110),P.tuyau[1]],7,cut?5:130,'metal',14);
     if (P.coffrage){
-      // placard de 1 m contre le mur du hall, porte sur le côté cuisine ; conduit apparent entre le placard et le poêle
-      const yt=cut?Y(100):Y(240);
-      g.box(517,617,y0,yt,340,400,'murInt');                                           // face avant incombustible côté poêle
-      g.box(617,618.6,Y(2),cut?Y(100):Y(215),345,397,'chene');                         // porte de placard côté cuisine
-      if (!cut) g.box(618.6,620,Y(95),Y(125),390,392,'inox');
-      g.box(562,572,Y(64),Y(76),416,432,'metal');                                      // raccord arrière du poêle
-      g.cyl('y',[567,Y(64),416],7,cut?Y(100)-Y(64):176,'metal',14);                    // conduit apparent jusqu'au plafond
-      g.box(509,625,y0,y0+1.5,400,525,'ardoise');                                      // plaque de sol
+      // placard de 1 m dans l'alignement du mur de la cuisine, porte sur ce côté ; étagères d'angle à gauche ; conduit apparent
+      const yt=cut?Y(100):Y(240), [tx,tz]=P.tuyau;
+      g.box(564,664,y0,yt,340,400,'murInt');                                           // face avant incombustible côté poêle
+      g.box(664,665.6,Y(2),cut?Y(100):Y(215),345,397,'chene');                         // porte de placard (même plan que le mur de la cuisine)
+      if (!cut) g.box(665.6,667,Y(95),Y(125),390,392,'inox');
+      g.box(tx-5,tx+5,Y(64),Y(76),tz,432,'metal');                                     // raccord arrière du poêle
+      g.cyl('y',[tx,Y(64),tz],7,cut?Y(100)-Y(64):176,'metal',14);                      // conduit apparent jusqu'au plafond
+      g.box(556,672,y0,y0+1.5,400,525,'ardoise');                                      // plaque de sol
+      // étagères d'angle en quart de rond entre le placard et le mur du hall
+      const cx=564, cz=340, R=45, n=10, pt=(i,y)=>{ const a=i/n*Math.PI/2; return [cx-R*Math.cos(a), y, cz+R*Math.sin(a)]; };
+      for (const h of (cut?[35,75]:[35,75,115,155,195])){
+        const y1=Y(h), y2=Y(h+3);
+        for (let i=0;i<n;i++){
+          const a=pt(i,y2), b=pt(i+1,y2), c=[cx,y2,cz]; g.quad('chene',[c,a,b,b],[0,1,0],'y');
+          const a1=pt(i,y1), b1=pt(i+1,y1); g.quad('chene',[[cx,y1,cz],b1,a1,a1],[0,-1,0],'y');
+          const m=(i+0.5)/n*Math.PI/2; g.quad('chene',[a1,b1,[b[0],y2,b[2]],[a[0],y2,a[2]]],[-Math.cos(m),0,Math.sin(m)],'x');
+        }
+      }
     } }
   if (!cut){ g.box(651,663,Y(216),Y(240),340,939,'chene'); }
   g.box(651,663,y0,cut?Y(100):Y(216),634,646,'chene');
