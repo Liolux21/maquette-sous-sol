@@ -836,7 +836,6 @@ function amenagementRdc(g,y0,cut){
       if (!cut) g.box(665.6,667,Y(95),Y(125),390,392,'inox');
       g.box(tx-5,tx+5,Y(64),Y(76),tz,432,'metal');                                     // raccord arrière du poêle
       g.cyl('y',[tx,Y(64),tz],7,cut?Y(100)-Y(64):176,'metal',14);                      // conduit apparent jusqu'au plafond
-      g.box(556,672,y0,y0+1.5,400,525,'ardoise');                                      // plaque de sol
       // étagères d'angle en quart de rond entre le placard et le mur du hall
       const cx=564, cz=340, R=45, n=10, pt=(i,y)=>{ const a=i/n*Math.PI/2; return [cx-R*Math.cos(a), y, cz+R*Math.sin(a)]; };
       for (const h of (cut?[35,75]:[35,75,115,155,195])){
