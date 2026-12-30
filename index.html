@@ -610,8 +610,9 @@ ITEM_LABELS.push(
   { t:'Descente vers la cave', p:[613,470,221], niv:'rdc', gauche:true },
   { t:'Poêle à pellets', p:[368,365,640], niv:'rdc' },
   { t:'Poutre et poteau en bois', p:[657,470,640], niv:'rdc' },
-  { t:'Chaudière', p:[255,375,30], niv:'rdc' },
-  { t:'Ballon d\'eau chaude', p:[50,445,40], niv:'rdc' },
+  { t:'Chaudière', p:[40,375,35], niv:'rdc' },
+  { t:'Ballon d\'eau chaude', p:[33,445,112], niv:'rdc' },
+  { t:'Évier et plan de travail', p:[170,345,25], niv:'rdc' },
   { t:'Douche italienne', p:[55,300,420], niv:'rdc' },
   { t:'Double lavabo', p:[110,355,290], niv:'rdc' },
   { t:'WC suspendu', p:[40,320,208], niv:'rdc' },
@@ -743,10 +744,18 @@ function amenagementRdc(g,y0,cut){
   // wc suspendu
   g.box(0,20,y0,Y(110),180,235,'carrelageSdb'); g.box(20,56,Y(32),Y(44),192,224,'blanc'); g.box(20,56,Y(44),Y(46),192,224,'blanc');
   // chaufferie : chaudière, ballon, évier inox
-  g.cyl('y',[52,y0,48],30,cut?100:185,'blanc',24);
-  g.box(220,300,y0,Y(110),2,72,'gris clair'); g.box(220,300,Y(110),Y(116),2,72,'peinture1');
-  if (!cut) g.cyl('y',[260,Y(116),37],7,124,'metal',12);
-  g.box(120,210,Y(85),Y(88),-6,44,'inox'); for (const x of [124,204]) g.box(x,x+4,y0,Y(85),36,40,'bois');
+  // vu depuis la porte : ballon contre le mur de gauche au fond, chaudière au fond à droite, évier sous la fenêtre
+  g.cyl('y',[33,y0,112],30,cut?100:185,'blanc',24);                                   // ballon (Vitocell)
+  g.box(2,72,y0,Y(4),2,68,'gris'); g.box(4,70,Y(4),Y(110),5,65,'gris clair'); g.box(4,70,Y(110),Y(116),5,65,'peinture1');   // chaudière sur socle
+  if (!cut){
+    g.cyl('y',[22,Y(116),30],7,124,'blanc',12);                                       // conduit de fumée
+    g.box(0,22,Y(140),Y(200),12,58,'noir');                                           // groupe hydraulique au mur
+  }
+  for (const [a,b] of [[74,140],[200,262]]) g.box(a,b,Y(85),Y(89),-6,56,'inox');    // plan de travail inox le long de la façade
+  g.box(140,200,Y(85),Y(89),-6,4,'inox'); g.box(140,200,Y(85),Y(89),44,56,'inox');
+  g.box(140,200,Y(65),Y(86),4,44,'inox');                                             // cuve de l'évier
+  for (const x of [118,256]) g.box(x,x+5,y0,Y(85),48,53,'bois');                      // pieds en bois
+  if (!cut) for (const x of [158,185]) g.cyl('y',[x,Y(89),2],1.5,28,'inox',8);        // robinets
   // living : poêle à pellets, poutre et poteau
   g.box(344,392,y0,Y(110),615,665,'noir'); g.box(392,393.4,Y(45),Y(85),622,658,'ecran');   // contre le mur de la chambre 1, vers le milieu
   g.cyl('y',[358,Y(110),640],7,cut?5:130,'metal',14);
