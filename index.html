@@ -608,7 +608,7 @@ ITEM_LABELS.push(
   { t:'Porte d\'entrée', p:[430,485,-6], niv:'rdc' },
   { t:'Escalier vers l\'étage', p:[530,350,150], niv:'rdc' },
   { t:'Descente vers la cave', p:[613,470,221], niv:'rdc', gauche:true },
-  { t:'Poêle à pellets', p:[370,365,910], niv:'rdc' },
+  { t:'Poêle à pellets', p:[368,365,640], niv:'rdc' },
   { t:'Poutre et poteau en bois', p:[657,470,640], niv:'rdc' },
   { t:'Chaudière', p:[255,375,30], niv:'rdc' },
   { t:'Ballon d\'eau chaude', p:[50,445,40], niv:'rdc' },
@@ -748,8 +748,8 @@ function amenagementRdc(g,y0,cut){
   if (!cut) g.cyl('y',[260,Y(116),37],7,124,'metal',12);
   g.box(120,210,Y(85),Y(88),-6,44,'inox'); for (const x of [124,204]) g.box(x,x+4,y0,Y(85),36,40,'bois');
   // living : poêle à pellets, poutre et poteau
-  g.box(345,395,y0,Y(95),886,934,'noir'); g.box(347,393,Y(40),Y(80),884.6,886,'ecran');
-  g.cyl('y',[370,Y(95),910],7,cut?5:145,'metal',14);
+  g.box(344,392,y0,Y(110),615,665,'noir'); g.box(392,393.4,Y(45),Y(85),622,658,'ecran');   // contre le mur de la chambre 1, vers le milieu
+  g.cyl('y',[358,Y(110),640],7,cut?5:130,'metal',14);
   if (!cut){ g.box(651,663,Y(216),Y(240),340,939,'chene'); }
   g.box(651,663,y0,cut?Y(100):Y(216),634,646,'chene');
 }
@@ -775,7 +775,7 @@ function etage(g,cut,ferme,grenierVisible){
   for (const w of ETAGE.intZ) murProfil(g,w,y0,haut,'murInt',y0,brk);
   for (const w of ETAGE.garde) murDroit(g,w,y0,y0+100,'lambrisMur');
   amenagementEtage(g,y0,cut);
-  g.cyl('y',[370,500,910],7,cut?(yc-500):(yToit(910)-500),'metal',14);   // conduit du poêle (angle de la chambre 3)
+  g.cyl('y',[358,500,640],7,cut?(yc-500):(yToit(640)-500),'metal',14);   // conduit du poêle (contre le mur de la chambre 3)
   // escalier escamotable déplié depuis la trappe
   const T=ETAGE.trappe;
   if (!cut){
@@ -832,7 +832,7 @@ function grenier(g,toit){
     g.slope(v.x-2,v.x+80,v.z0-2,yToit(v.z0-2)+perp(23),v.z1+2,yToit(v.z1+2)+perp(23),3,'alu');
     g.slope(v.x+5,v.x+73,v.z0+5,yToit(v.z0+5)+perp(24.8),v.z1-5,yToit(v.z1-5)+perp(24.8),0.6,'verreToit');
   }
-  g.cyl('y',[370,yToit(910)-10,910],8,perp(22)+70,'metal',14);      // sortie du conduit du poêle
+  g.cyl('y',[358,yToit(640)-10,640],8,perp(22)+70,'metal',14);      // sortie du conduit du poêle
 }
 
 // ---------- abords ----------
