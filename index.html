@@ -361,6 +361,18 @@ const MATS = {
   carrelage:{ tex:'carreaux', tile:[60,60] },
   terrain: { color:[0.855,0.862,0.835] },
   herbe:   { color:[0.47,0.60,0.36] },
+  pierreBleue:{ color:[0.34,0.37,0.41] },
+  pave:    { tex:'pave', tile:[120,120] },
+  dalleTerrasse:{ tex:'dalleTerrasse', tile:[180,180] },
+  gravier: { color:[0.36,0.37,0.38] },
+  betonPanneau:{ tex:'betonPanneau', tile:[240,240] },
+  cloture: { tex:'cloture', tile:[120,120] },
+  haie:    { color:[0.23,0.37,0.19] },
+  asphalte:{ color:[0.33,0.33,0.34] },
+  terre:   { color:[0.23,0.18,0.14] },
+  anthracite:{ color:[0.21,0.22,0.24] },
+  pv:      { color:[0.09,0.10,0.14], k:1.1 },
+  solaireTh:{ color:[0.42,0.48,0.54], k:1.1 },
   beton:   { tex:'beton', tile:[220,220] },
   bardage: { tex:'bardage', tile:[150,150] },
   murInt:  { color:[0.93,0.92,0.89], k:1.04 },
@@ -566,7 +578,7 @@ const RDC = {
         {from:300,to:380,sill:140,h:210,type:'fenetre'} ] },       // salle de bains
     { x0:989, x1:1009, z0:-6, z1:939, cote:'x+', openings:[
         {from:120,to:230,sill:105,h:215,type:'fenetre'},           // cuisine
-        {from:560,to:680,sill:90,h:215,type:'fenetre'} ] },        // living
+        {from:585,to:675,sill:0,h:220,type:'fenetre'} ] },         // living : porte vitrée vers la terrasse
   ],
   int: [
     { x0:0,   x1:322, z0:144, z1:154, openings:[{from:250,to:322,h:204,type:'porte'}] },   // chaufferie
@@ -700,12 +712,12 @@ function menuiserie(g,ax,c0,c1,a0,a1,yb,yt,type){
     for (const s of [1,-1]) B(a1-13,a1-5,yb+98,yb+102,s>0?cm+2:cm-4.5,s>0?cm+4.5:cm-2,'inox');
     return;
   }
-  const f=6, d0=cm-3.5, d1=cm+3.5, cadre = type==='porteEntree' ? 'blanc' : 'alu', bas = type==='fenetre' ? f : 2;
+  const f=6, d0=cm-3.5, d1=cm+3.5, cadre = 'alu', bas = type==='fenetre' ? f : 2;
   B(a0,a0+f,yb,yt,d0,d1,cadre); B(a1-f,a1,yb,yt,d0,d1,cadre);
   B(a0,a1,yt-f,yt,d0,d1,cadre); B(a0,a1,yb,yb+bas,d0,d1,cadre);
   const nv = type==='baie' || (type==='fenetre' && a1-a0>110) ? 2 : 1, wv=(a1-a0-2*f)/nv;
   for (let i=1;i<nv;i++){ const a=a0+f+i*wv; B(a-3,a+3,yb,yt,d0,d1,cadre); }
-  B(a0+f,a1-f,yb+bas,yt-f,cm-0.6,cm+0.6, type==='porteEntree' ? 'verreDepoli' : 'verre');
+  B(a0+f,a1-f,yb+bas,yt-f,cm-0.6,cm+0.6, 'verre');
   if (type==='porteEntree') B(a1-20,a1-12,yb+100,yb+104,d1,d1+3,'inox');
   if (type==='baie'){ const a=a0+f+wv; B(a-12,a-6,yb+95,yb+125,d1,d1+3,'inox'); }
 }
@@ -747,6 +759,16 @@ function couchesExt(w){
   return { core, inner };
 }
 // dalle avec trous rectangulaires (découpe en bandes)
+function caissons(g,walls,yRef){                                    // caissons de volets roulants anthracite au-dessus des menuiseries
+  for (const w of walls) for (const o of (w.openings||[])){
+    if (!['fenetre','baie','porteEntree'].includes(o.type)) continue;
+    const y1=yRef+o.h, y2=y1+20, a=o.from-4, b=o.to+4;
+    if (w.cote==='z-') g.box(a,b,y1,y2,w.z0-16,w.z0,'anthracite');
+    else if (w.cote==='z+') g.box(a,b,y1,y2,w.z1,w.z1+16,'anthracite');
+    else if (w.cote==='x-') g.box(w.x0-16,w.x0,y1,y2,a,b,'anthracite');
+    else g.box(w.x1,w.x1+16,y1,y2,a,b,'anthracite');
+  }
+}
 function dalle(g,x0,x1,z0,z1,y0,y1,trous,o){
   const xs=[x0,x1]; for (const t of trous){ xs.push(t.x0,t.x1); } const X=[...new Set(xs)].filter(v=>v>=x0&&v<=x1).sort((a,b)=>a-b);
   for (let i=0;i<X.length-1;i++){
@@ -766,6 +788,7 @@ function rdc(g,cut,ferme){
   dalle(g,0,989,-6,939,240,260,[trou],{m:'carrelageRdc',top:'carrelageRdc',bottom:'plafond',side:'coupe'});
   g.box(0,322,260,260.5,475,939,'parquet');                                        // chambre 1 : parquet
   for (const w of RDC.ext){ const {core,inner}=couchesExt(w); murDroit(g,core,240,cut?yt:525,'bardage',y0); murDroit(g,inner,y0,yt,'murInt',y0); }
+  if (!cut) caissons(g,RDC.ext,y0);
   for (const w of rdcInt()) murDroit(g,w,y0,yt,'murInt');
   if (ferme) dalle(g,0,989,-6,939,500,525,[trou],{m:'lambris',top:'parquet',bottom:'lambris',side:'coupe'});
   escalierRdc(g);
@@ -882,6 +905,7 @@ function etage(g,cut,ferme,grenierVisible){
     murDroit(g,core,525,cut?yc:Math.min(600,yToit(w.cote==='z-'?w.z0:w.z1)+perp(17.5)),'bardage');
     murDroit(g,inner,525,cut?yc:yToit(zc),'murInt');
   }
+  if (!cut) caissons(g,ETAGE.pignons,y0);
   for (const w of ETAGE.pignons){
     const {core,inner}=couchesExt(w);
     const topExt = z => cut ? yc : (grenierVisible ? yToit(z)+perp(17.5) : Math.min(plat, yToit(z)+perp(17.5)));
@@ -975,19 +999,80 @@ function grenier(g,toit){
     g.slope(v.x+5,v.x+73,v.z0+5,yToit(v.z0+5)+perp(24.8),v.z1-5,yToit(v.z1-5)+perp(24.8),0.6,'verreToit');
   }
   { const P=POELE[RDC.poele], [tx,tz]=P.tuyau; g.cyl('y',[tx,yToit(tz)-10,tz],8,perp(22)+P.sortie,'metal',14); }   // sortie du conduit du poêle
+  // versant rue : panneaux photovoltaïques (2 rangées) et 2 capteurs solaires thermiques
+  const pan=(x0,x1,z0,z1,m)=>{ g.slope(x0,x1,z0,yToit(z0)+perp(24),z1,yToit(z1)+perp(24),3.5,'alu'); g.slope(x0+1.5,x1-1.5,z0+1.5,yToit(z0+1.5)+perp(27.6),z1-1.5,yToit(z1-1.5)+perp(27.6),0.4,m); };
+  for (const [z0,z1] of [[318,452],[180,314]]) for (let i=0;i<6;i++){ const x0=300+i*108; pan(x0,x0+106,z0,z1,'pv'); }
+  for (let i=0;i<2;i++){ const x0=60+i*112; pan(x0,x0+108,318,452,'solaireTh'); }
+  if (!RDC.projet) g.cyl('y',[40,yToit(70)-10,70],8,perp(22)+110,'noir',14);   // conduit de la chaudière (versant rue, côté pignon)
 }
 
-// ---------- abords ----------
+// ---------- abords (d'après les photos ; cotes du terrain estimées) ----------
 function abords(g){
-  const yT=200;
-  for (const [x0,x1,z0,z1] of [[-1600,20,-1600,-20],[290,2600,-1600,-20],[20,290,-1600,-650],[-1600,2600,952,2550],[-1600,-20,-20,952],[1009,2600,-20,952]])
-    g.box(x0,x1,yT-60,yT,z0,z1,'herbe',{noBottom:true});
-  g.slope(20,290,-20,-4,-650,yT-5,10,'beton');                      // rampe vers le garage
-  g.box(20,290,-5,0,-20,0,'beton');
-  for (const [x0,x1] of [[14,24],[286,296]]){                       // murets en pierre sèche, plus hauts près du garage
-    for (let k=0;k<6;k++){ const z0=-650+k*105, z1=z0+105, yr=yT*((-20-(z0+z1)/2)/630); g.box(x0,x1,Math.max(0,yr-10),yT+10,z0,z1,'pierre'); }
+  const yJ=250, yR=258;                                               // jardin et terrasse
+  const ys=x=>140+0.06*(Math.max(-1600,Math.min(2600,x))+450);        // rue en pente (plus basse côté garage)
+  const Q=(m,x0,x1,z0,z1,a,b,c,d)=>g.quad(m,[[x0,c,z1],[x1,d,z1],[x1,b,z0],[x0,a,z0]],[0,1,0],'y');   // dessus incliné : a=(x0,z0) b=(x1,z0) c=(x0,z1) d=(x1,z1)
+  const ob=(x0,z0,x1,z1,th,yb,yt,m)=>{                                 // mur orienté entre deux points
+    const L=Math.hypot(x1-x0,z1-z0), ux=(x1-x0)/L, uz=(z1-z0)/L, nx=-uz*th/2, nz=ux*th/2;
+    const P=[[x0+nx,z0+nz],[x1+nx,z1+nz],[x1-nx,z1-nz],[x0-nx,z0-nz]];
+    for (let i=0;i<4;i++){ const p=P[i], q=P[(i+1)%4], ex=q[0]-p[0], ez=q[1]-p[1], l=Math.hypot(ex,ez)||1;
+      g.quad(m,[[p[0],yb,p[1]],[q[0],yb,q[1]],[q[0],yt,q[1]],[p[0],yt,p[1]]],[ez/l,0,-ex/l],'x'); }
+    g.quad(m,P.map(p=>[p[0],yt,p[1]]).reverse(),[0,1,0],'y');
+  };
+  const mur=(x0,z0,x1,z1,th,yb,yt)=>{ ob(x0,z0,x1,z1,th,yb,yt,'pierre'); ob(x0,z0,x1,z1,th+8,yt,yt+5,'pierreBleue'); };   // pierre jaune + couvre-mur en pierre bleue
+  // rue et bordure
+  for (let x=-1600;x<2600;x+=200){ Q('asphalte',x,x+200,-1300,-700,ys(x),ys(x+200),ys(x),ys(x+200)); Q('pierreBleue',x,x+200,-700,-685,ys(x)+12,ys(x+200)+12,ys(x)+12,ys(x+200)+12); }
+  for (let x=-1600;x<2600;x+=200) Q('herbe',x,x+200,-1600,-1300,ys(x),ys(x+200),ys(x),ys(x+200));
+  // grandes zones de pelouse au niveau du jardin
+  for (const [x0,x1,z0,z1] of [[-1600,-470,-685,2550],[-470,-20,-20,1840],[-470,-395,-685,-20],[-20,330,952,1400],[-20,1015,1400,1840],[1165,1460,-200,1840],[1460,1690,-300,1840],[1460,1490,-685,-300],[1009,1165,1400,1840],[-470,2600,1850,2550]])
+    g.box(x0,x1,100,yJ,z0,z1,'herbe',{noBottom:true});
+  g.box(1765,2600,100,yJ+110,-685,-300,'herbe',{noBottom:true}); g.box(1765,2600,100,yJ+180,-300,1850,'herbe',{noBottom:true});     // terrain voisin, plus haut, derrière le mur de soutènement
+  // cour du garage en pente (pavés), murs en gradins côté haie
+  Q('pave',-380,300,-685,-20,ys(-380)+12,ys(300)+12,0,0);
+  for (const [z0,z1,t] of [[-685,-520,205],[-520,-360,225],[-360,-190,248],[-190,-20,262]]){
+    mur(-395,z0,-395,z1,30,0,t);
   }
-  g.box(330,990,yT,yT+4,952,1200,'beton');                          // terrasse
+  { const pts=[]; for (let k=0;k<=8;k++){ const a=Math.PI*(0.5+0.5*k/8); pts.push([-380+260*Math.cos(a)+260, -330+150*Math.sin(a)]); }   // muret courbe (banc) dans la cour
+    for (let k=0;k<8;k++){ const [x0,z0]=pts[k],[x1,z1]=pts[k+1]; const yb=(-20-(z0+z1)/2)/665*170; mur(x0,z0,x1,z1,32,Math.max(0,yb),yb+62); } }
+  // façade du sous-sol habillée de bardage autour de la baie du garage
+  g.box(-20,35,0,240,-24,-20,'bardage'); g.box(275,340,0,240,-24,-20,'bardage'); g.box(35,275,210,240,-24,-20,'bardage');
+  // escalier d'entrée en pierre bleue, palier devant la porte, garde-corps
+  g.box(340,525,yJ-50,yR-6,-150,-20,'pierre'); g.box(338,527,yR-6,yR,-152,-20,'pierreBleue');
+  for (let k=1;k<=3;k++){ const zf=-150-32*k, yt=yR-16.5*k; g.box(345,520,190,yt-5,zf,zf+32,'pierre'); g.box(343,522,yt-5,yt,zf-2,zf+32,'pierreBleue'); }
+  Q('pave',336,540,-685,-246,ys(336)+12,ys(540)+12,192,192);                      // allée pavée depuis la rue
+  mur(320,-20,320,-150,40,0,yR+20);                                                // pilier à droite du palier, au-dessus de la cour
+  mur(320,-150,320,-330,30,0,232); mur(320,-330,320,-685,30,0,ys(320)+22);         // muret entre la cour et l'allée, qui descend vers la rue
+  for (let z=-150;z<=-20;z+=26) g.box(334,337,yR,yR+100,z,z+3,'anthracite');       // garde-corps
+  g.box(333,338,yR+98,yR+103,-152,-20,'anthracite'); g.box(333,338,yR+50,yR+53,-152,-20,'anthracite');
+  // devant, à gauche de l'escalier : bande pavée le long de la façade, pelouse surélevée, murets, gravier, banc
+  g.box(527,1009,yJ-20,yR-2,-150,-20,'pave');
+  g.box(560,1165,100,yJ,-560,-150,'herbe',{noBottom:true});
+  mur(545,-150,545,-575,30,192,yJ+12); mur(545,-575,1150,-575,30,ys(800)+10,yJ+12);
+  Q('gravier',560,1150,-685,-590,ys(560)+13,ys(1150)+13,ys(560)+14,ys(1150)+14);
+  g.box(660,790,yR,yR+45,-70,-30,'anthracite'); g.box(660,790,yR+45,yR+50,-72,-28,'chene'); g.box(660,790,yR+50,yR+90,-72,-68,'chene');   // banc
+  // parking pavé côté est, massif d'angle, chemin le long du pignon
+  Q('pave',1165,1460,-685,-200,ys(1165)+12,ys(1460)+12,yJ+2,yJ+2);
+  mur(1150,-685,1150,-575,30,ys(1150),ys(1150)+70); mur(1475,-685,1475,-300,30,ys(1475),yJ+40);
+  g.box(1490,1750,100,yJ+5,-685,-300,'terre',{noBottom:true}); mur(1490,-660,1750,-660,30,ys(1600),yJ+50);
+  g.box(1750,1772,100,yJ+110,-685,-300,'blocs');                                    // mur en blocs béton (angle avant-est)
+  g.box(1015,1165,yJ-20,yJ+3,-200,640,'pave');
+  // terrasse en grandes dalles (arrière + retour le long du pignon est), bordure en pierre bleue
+  for (const [x0,x1,z0,z1] of [[330,1009,952,1400],[1009,1400,640,1400]]) g.box(x0,x1,yJ-30,yR,z0,z1,'dalleTerrasse',{side:'pierreBleue'});
+  // pergola bioclimatique (aluminium anthracite, lames effet bois) devant les baies, chauffages infrarouges
+  { const x0=420, x1=935, z0=955, z1=1330, yb=yR, yt=yR+262;
+    for (const [x,z] of [[x0,z0],[x1-15,z0],[x0,z1-15],[x1-15,z1-15]]) g.box(x,x+15,yb,yt,z,z+15,'anthracite');
+    g.box(x0,x1,yt-22,yt,z0,z0+15,'anthracite'); g.box(x0,x1,yt-22,yt,z1-15,z1,'anthracite'); g.box(x0,x0+15,yt-22,yt,z0,z1,'anthracite'); g.box(x1-15,x1,yt-22,yt,z0,z1,'anthracite');
+    g.box(x0+15,x1-15,yt-18,yt-14,z0+15,z1-15,'chene',{top:'anthracite'});
+    for (const x of [470,560]) g.box(x,x+60,yt-34,yt-24,z1-30,z1-18,'noir');
+  }
+  // jardinière en pierre le long du grand mur de soutènement (panneaux béton) côté est
+  mur(1690,-300,1690,1795,25,yJ,yJ+60); g.box(1703,1750,yJ,yJ+52,-300,1795,'terre');
+  g.box(1750,1765,yJ,yJ+240,-300,1850,'betonPanneau');
+  // limites : haie côté ouest et arrière-ouest, clôture anthracite au fond
+  g.box(-480,-420,yJ,yJ+230,-560,1850,'haie'); g.box(-480,100,yJ,yJ+230,1790,1850,'haie');
+  g.box(100,1750,yJ,yJ+180,1800,1806,'cloture');
+  for (let x=100;x<=1750;x+=180) g.box(x-4,x+4,yJ,yJ+184,1797,1809,'anthracite');
+  // groupes extérieurs de climatisation / PAC contre le pignon ouest
+  g.box(-58,-24,yJ,yJ+82,800,890,'blanc'); g.box(-52,-24,yJ,yJ+66,900,975,'blanc');
 }
 
 
@@ -1675,10 +1760,11 @@ function texBlocsTeinte(fond){
 function texBardage(){
   const c=cv(512,512), x=c.getContext('2d'), R=rng(111), n=12, h=512/n;
   for (let i=0;i<n;i++){
-    const t=0.85+R()*0.3, base=[118,104,88].map(v=>Math.min(255,v*t|0));
+    const t=0.88+R()*0.22, base=[188,112,60].map(v=>Math.min(255,v*t|0));
     x.fillStyle=`rgb(${base})`; x.fillRect(0,i*h,512,h);
     for (let k=0;k<26;k++){ x.strokeStyle=`rgba(${R()<.5?'60,50,40':'170,160,145'},${(0.08+R()*0.12).toFixed(2)})`; x.lineWidth=0.8+R()*1.6; const yy=i*h+R()*h; x.beginPath(); x.moveTo(0,yy); x.lineTo(512,yy+R()*3-1.5); x.stroke(); }
-    x.fillStyle='rgba(35,30,25,.55)'; x.fillRect(0,i*h+h-3,512,3);
+    x.fillStyle='rgba(60,35,20,.55)'; x.fillRect(0,i*h+h-3,512,3);
+    const j=R()*512; x.fillStyle='rgba(60,35,20,.45)'; x.fillRect(j,i*h,2,h);
   }
   return c;
 }
@@ -1708,6 +1794,35 @@ function texArdoise(){
   const c=cv(512,512), x=c.getContext('2d'), R=rng(141), rows=8, rh=512/rows;
   x.fillStyle='#2f3337'; x.fillRect(0,0,512,512);
   for (let r=0;r<rows;r++){ const off=(r%2)*32; for (let k=-1;k<9;k++){ const v=44+(R()*16|0); x.fillStyle=`rgb(${v},${v+3},${v+7})`; x.fillRect(k*64+off+1,r*rh+1,62,rh-2); } x.fillStyle='rgba(0,0,0,.35)'; x.fillRect(0,r*rh,512,2); }
+  return c;
+}
+function texPave(){
+  const c=cv(512,512), x=c.getContext('2d'), R=rng(171);
+  x.fillStyle='#8e9296'; x.fillRect(0,0,512,512);
+  let y=0; while (y<512){ const h=64; let px=-(R()*60); while (px<512){ const w=[48,64,80][R()*3|0], v=0.85+R()*0.25; x.fillStyle=`rgb(${(160*v)|0},${(164*v)|0},${(169*v)|0})`; x.fillRect(px+3,y+3,w-6,h-6); px+=w; } y+=h; }
+  return c;
+}
+function texDalleTerrasse(){
+  const c=cv(512,512), x=c.getContext('2d'), R=rng(181);
+  x.fillStyle='#55595e'; x.fillRect(0,0,512,512);
+  for (let i=0;i<2;i++) for (let j=0;j<2;j++){
+    const v=140+(R()*10|0); x.fillStyle=`rgb(${v},${v+5},${v+10})`; x.fillRect(i*256+1.5,j*256+1.5,253,253);
+    for (let k=0;k<2200;k++){ const s=R()<.5?110:190; x.fillStyle=`rgba(${s},${s+4},${s+8},.18)`; x.fillRect(i*256+2+R()*250,j*256+2+R()*250,2,2); }
+  }
+  return c;
+}
+function texBetonPanneau(){
+  const c=cv(512,512), x=c.getContext('2d'), R=rng(191);
+  x.fillStyle='#b4b7b8'; x.fillRect(0,0,512,512);
+  for (let k=0;k<9000;k++){ const s=R()<.5?150:215; x.fillStyle=`rgba(${s},${s},${s},.25)`; x.fillRect(R()*512,R()*512,2,2); }
+  x.fillStyle='rgba(70,72,74,.7)'; x.fillRect(0,0,4,512); x.fillRect(256,0,4,512);
+  return c;
+}
+function texCloture(){
+  const c=cv(512,512), x=c.getContext('2d');
+  x.fillStyle='#3a3d41'; x.fillRect(0,0,512,512);
+  for (let i=0;i<10;i++){ x.fillStyle='rgba(20,21,23,.8)'; x.fillRect(0,i*51.2,512,2.5); }
+  x.fillStyle='#2a2c2f'; x.fillRect(0,0,14,512);
   return c;
 }
 function texPierre(){
@@ -1774,6 +1889,7 @@ for (const [k,f] of Object.entries({ blocs:texBlocs, beton:texBeton, plafond:tex
   parquet:texParquet, tapis:texTapis, toile:texToile, muralSport:texMuralSport, pegboard:texPegboard, bache:texBache,
   blocsSauge:()=>texBlocsTeinte('#d9e8de'),
   tapisDecoupe:texTapisDecoupe, liege:texLiege,
+  pave:texPave, dalleTerrasse:texDalleTerrasse, betonPanneau:texBetonPanneau, cloture:texCloture,
   bardage:texBardage, lambris:texLambris, carrelageRdc:texCarrelageRdc, osb:texOsb, ardoise:texArdoise, pierre:texPierre,
   artA:()=>texArt(3,'#f2ede2',['#2f5f6a','#c96f4a','#e3b04b']), artB:()=>texArt(5,'#1f3b4d',['#e9785a','#f3c46b','#9cc5c0']),
   artC:()=>texArt(7,'#faf6ee',['#d9433a','#3a74c9','#f0c23c','#222']), artD:()=>texArt(11,'#2b2b2b',['#f0c23c','#e9e2d4','#3fa35b']) })){
