@@ -1144,6 +1144,8 @@ function abords(g,toit){
     F('eauPiscine',[[x0,yE,z0],[x1,yE,z0],[x1,yE,z1],[x0,yE,z1]]);
     for (const [a,b,c,d] of [[x0-30,x1+30,z0-30,z0],[x0-30,x1+30,z1,z1+30],[x0-30,x0,z0,z1],[x1,x1+30,z0,z1]]) g.box(a,b,yJ-3,yJ+4,c,d,'dalleTerrasse'); }
 
+  // pas japonais : 4 dalles de 45 cm entre le chemin pavé (x 1140) et le parking (x 1385)
+  for (let k=0;k<4;k++){ const x=1153+k*58; g.box(x,x+45,yJ-4,yJ+2.5,-120,-75,'pierreBleue'); }
   // palissade anthracite (comme au fond du jardin) entre la façade et le carport, portillon sur le chemin pavé (x 1009..1140)
   { const h=yJ+180, post=x=>g.box(x-4,x+4,yJ-10,h+4,-17,-3,'anthracite');
     post(1014); post(1136); post(1262); post(1381);
