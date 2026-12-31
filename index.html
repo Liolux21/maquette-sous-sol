@@ -368,6 +368,8 @@ const MATS = {
   lambrisMur:{ tex:'lambris', tile:[120,120], k:1.05 },
   carrelageRdc:{ tex:'carrelageRdc', tile:[120,120] },
   carrelageSdb:{ color:[0.42,0.41,0.40] },
+  carrelageBeige:{ color:[0.80,0.75,0.67] },
+  boisCarrelage:{ color:[0.56,0.43,0.31] },
   plan:    { color:[0.72,0.71,0.69] },
   osb:     { tex:'osb', tile:[120,120] },
   ardoise: { tex:'ardoise', tile:[80,80] },
@@ -592,7 +594,7 @@ RDC.projet = false;
 // poêle à pellets : emplacement actuel et deux projets ; conduit vertical jusqu'au-dessus du toit
 const POELE = {
   actuel: { box:[344,392,615,665], ecran:[392,393.4,622,658], tuyau:[358,640], sortie:70 },               // contre le mur de la chambre 1
-  porte:  { box:[544,596,342,392], ecran:[550,590,392,393.4], tuyau:[570,416], sortie:70, devoiement:{ z:356, y1:150, y2:210 } },   // contre le mur du hall, centré entre la porte et l'angle cuisine ; double coude à 45° sous le plafond pour rejoindre le mur de la chambre 3 à l'étage   // centré entre la porte du living et l'angle cuisine, avancé devant un coffrage ; à l'étage le conduit longe le mur de la chambre 3               // dans l'angle mur du hall / ligne de la poutre ; à l'étage le conduit longe le mur de la chambre 2, juste après sa porte
+  porte:  { box:[544,596,342,392], ecran:[550,590,392,393.4], tuyau:[570,416], sortie:70, devoiement:{ z:356, y1:150, y2:210 } },   // contre le mur du hall, centré entre la porte et l'angle cuisine ; double coude à 45° sous le plafond pour rejoindre le mur de la chambre 3 à l'étage
   baies:  { box:[928,978,886,934], ecran:[934,972,884.6,886], tuyau:[953,920], sortie:150 },              // dans le coin à gauche des baies (vu de l'intérieur)
 };
 RDC.poele = 'actuel';
@@ -604,20 +606,20 @@ const ETAGE = {
   ],
   pignons: [
     { x0:-20, x1:0, z0:-20, z1:952, cote:'x-', openings:[
-        {from:300,to:360,sill:120,h:200,type:'fenetre'},           // salle de bains 2
+        {from:340,to:415,sill:120,h:205,type:'fenetre'},           // salle de bains 2 (au-dessus de la baignoire)
         {from:620,to:740,sill:90,h:215,type:'fenetre'} ] },        // chambre 4
     { x0:989, x1:1009, z0:-20, z1:952, cote:'x+', openings:[
         {from:230,to:350,sill:90,h:215,type:'fenetre'},            // chambre 2
         {from:600,to:720,sill:90,h:215,type:'fenetre'} ] },
   ],
   intX: [
-    { x0:0,   x1:327, z0:208, z1:218, openings:[{from:239,to:316,h:204,type:'porte'}] },   // dressing
+    { x0:225, x1:327, z0:208, z1:218 },                                                    // nouvelle cloison hall / ancien dressing (douche derrière)
     { x0:0,   x1:327, z0:454, z1:464, openings:[{from:245,to:322,h:204,type:'porte'}] },   // chambre 4
     { x0:335, x1:652, z0:431, z1:441, openings:[{from:352,to:424,h:204,type:'porte'}] },   // chambre 3
   ],
   intZ: [
     { x0:327, x1:335, z0:-6,  z1:300 },                                                    // dressing / hall de nuit
-    { x0:225, x1:233, z0:218, z1:454, openings:[{from:300,to:380,h:204,type:'porte'}] },   // salle de bains 2
+    { x0:225, x1:233, z0:118, z1:454, openings:[{from:368,to:443,h:204,type:'porte'}] },   // salle de bains 2 : porte côté chambre 4 ; au nord, paroi de la douche
     { x0:327, x1:337, z0:441, z1:939 },                                                    // chambre 4 / chambre 3
     { x0:652, x1:662, z0:-6,  z1:939, openings:[{from:284,to:356,h:204,type:'porte'}] },   // chambre 2
   ],
@@ -634,8 +636,7 @@ MODEL.rooms.push(
   { id:'hall', niv:'rdc', nom:'Hall d\'entrée', surface:'13 m²', x0:334, x1:652, z0:-6, z1:330, etiquette:[408,190] },
   { id:'cuisine', niv:'rdc', nom:'Cuisine', surface:'ouverte', x0:664, x1:989, z0:-6, z1:340, etiquette:[830,190] },
   { id:'living', niv:'rdc', nom:'Living', surface:'50 m²', x0:334, x1:989, z0:340, z1:939, etiquette:[540,640] },
-  { id:'dressing', niv:'etage', nom:'Dressing', surface:'7 m²', x0:0, x1:327, z0:-6, z1:208, etiquette:[163,110] },
-  { id:'sdb2', niv:'etage', nom:'Salle de bains 2', surface:'5 m²', x0:0, x1:225, z0:218, z1:454, etiquette:[112,340] },
+  { id:'sdb2', niv:'etage', nom:'Salle de bains 2', surface:'≈ 11 m²', x0:0, x1:225, z0:-6, z1:454, etiquette:[112,300] },
   { id:'hallEtage', niv:'etage', nom:'Hall', surface:'2 m²', x0:233, x1:327, z0:218, z1:454, etiquette:[280,330] },
   { id:'chambre4', niv:'etage', nom:'Chambre 4', surface:'16 m²', x0:0, x1:327, z0:464, z1:939, etiquette:[163,700] },
   { id:'hallNuit', niv:'etage', nom:'Hall de nuit', surface:'13 m²', x0:335, x1:652, z0:-6, z1:431, etiquette:[410,330] },
@@ -673,9 +674,11 @@ ITEM_LABELS.push(
   { t:'WC suspendu', p:[40,320,208], niv:'rdc' },
   { t:'Baies coulissantes', p:[533,485,939], niv:'rdc' },
   { t:'Escalier escamotable', p:[395,690,350], niv:'etage' },
-  { t:'Douche', p:[186,730,258], niv:'etage' },
-  { t:'WC', p:[40,570,245], niv:'etage' },
-  { t:'Double lavabo', p:[90,620,429], niv:'etage' },
+  { t:'Douche', p:[280,700,163], niv:'etage' },
+  { t:'WC suspendu', p:[38,570,158], niv:'etage' },
+  { t:'Double vasque', p:[200,620,288], niv:'etage' },
+  { t:'Baignoire', p:[38,585,370], niv:'etage' },
+  { t:'Meuble sur mesure', p:[115,630,60], niv:'etage' },
   { t:'Fenêtre de toit', p:[554,700,108], niv:'etage', noPlan:true },
   { t:'Trappe d\'accès', p:[395,782,340], niv:'grenier' },
   { t:'Charpente', p:[660,880,344], niv:'grenier', noPlan:true },
@@ -909,13 +912,37 @@ function etage(g,cut,ferme,grenierVisible){
 }
 function amenagementEtage(g,y0,cut){
   const Y=v=>y0+v;
-  // salle de bains 2 : wc, cabine de douche, double vasque, sèche-serviettes
-  g.box(22,58,Y(36),Y(42),226,262,'blanc'); g.box(22,58,y0,Y(36),232,256,'blanc'); g.box(26,54,Y(42),cut?Y(60):Y(80),218,230,'blanc');
-  g.box(148,224,y0,Y(14),220,296,'blanc');
-  if (!cut){ g.box(148,149,Y(14),Y(205),220,296,'verre'); g.box(148,224,Y(14),Y(205),295,296,'verre'); }
-  g.box(15,165,y0,Y(80),404,454,'chene'); g.box(13,167,Y(80),Y(84),402,454,'sombre');
-  for (const x of [52,128]) g.box(x-17,x+17,Y(84),Y(85),414,442,'blanc');
-  if (!cut) g.box(221,225,Y(40),Y(160),320,375,'blanc');
+  // salle de bains 2 (fusionnée avec l'ancien dressing) : baignoire sous la fenêtre, muret, wc suspendu, double vasque, douche derrière la cloison du hall, meuble sur mesure sous le rampant
+  g.box(0,225,y0,y0+0.5,-6,454,'carrelageBeige'); g.box(225,327,y0,y0+0.5,-6,118,'carrelageBeige');
+  g.box(0,76,y0,Y(56),284,454,'boisCarrelage'); g.box(3,73,Y(50),Y(57),287,451,'blanc');            // baignoire habillée
+  if (!cut){ g.box(0,1.5,Y(56),Y(118),214,454,'boisCarrelage'); g.cyl('x',[0,Y(80),355],1.6,10,'inox',8); }   // carrelage bois au-dessus + mitigeur
+  g.box(0,100,y0,cut?Y(100):Y(120),207,219,'carrelageBeige');                                  // muret (base de l'ancien mur)
+  g.box(0,20,y0,cut?Y(100):Math.min(Y(230),yToit(110)-y0+y0),110,205,'carrelageBeige');        // bâti du wc
+  g.box(20,56,Y(36),Y(42),140,176,'blanc'); g.box(20,54,y0+22,Y(36),146,170,'blanc');           // wc suspendu
+  if (!cut) g.box(20,21,Y(100),Y(115),148,168,'blanc');                                         // plaque de commande
+  g.box(179,225,Y(42),Y(88),228,348,'chene'); g.box(177,225,Y(88),Y(92),226,350,'blanc');       // double vasque suspendue
+  if (!cut){
+    g.box(207,225,Y(110),Y(180),232,344,'chene'); g.box(206.5,207,Y(112),Y(178),234,342,'miroir');  // armoire de toilette miroir
+    for (const z of [262,314]) g.box(204,208,Y(181),Y(183),z-14,z+14,'neon');
+    g.box(85,145,Y(20),Y(180),449,454,'blanc');                                                // sèche-serviettes
+  }
+  // douche derrière la nouvelle cloison
+  g.box(233,327,y0,Y(3),118,208,'blanc');
+  if (!cut){
+    g.box(233,327,Y(3),Y(225),206.5,208,'boisCarrelage'); g.box(326,327,Y(3),Y(225),118,208,'carrelageBeige');
+    g.cyl('y',[280,Y(90),205],1.6,125,'inox',10); g.box(278,282,Y(213),Y(215),190,205,'inox'); g.cyl('y',[280,Y(212),190],12,1.5,'inox',20);
+    g.box(233,327,Y(148),Y(150),117,119,'inox'); g.box(234,262,Y(10),Y(147),117.5,118.5,'blanc');   // tringle et rideau
+  }
+  // meuble sur mesure sous le rampant (portes coulissantes, abattant, niches ouvertes)
+  { const zf=88, hf=cut?Y(100):Y(104), ht=cut?Y(100):Y(128);
+    g.box(6,224,y0,hf,-6,zf,'blanc');
+    if (!cut){
+      g.box(6,224,hf,ht,zf-3,zf,'blanc');                                                       // bandeau
+      g.box(10,88,Y(4),Y(100),zf,zf+1.2,'blanc'); g.box(84,163,Y(4),Y(100),zf+1.2,zf+2.4,'blanc');   // portes coulissantes
+      g.box(166,192,Y(55),Y(100),zf,zf+1.2,'blanc'); g.box(172,186,Y(94),Y(96),zf+1.2,zf+2.2,'inox');  // abattant
+      g.box(195,222,Y(4),Y(100),zf-40,zf-39,'gris clair'); g.box(195,222,Y(50),Y(52),zf-40,zf,'blanc');   // niches ouvertes
+    }
+  }
   // radiateurs sous les fenêtres
   for (const [x0,x1,z0,z1] of [[1,9,640,720],[980,988,250,330],[980,988,620,700],[338,346,700,790]]) g.box(x0,x1,Y(15),Y(75),z0,z1,'blanc');
 }
