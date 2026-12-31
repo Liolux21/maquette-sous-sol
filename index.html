@@ -1103,6 +1103,11 @@ function abords(g,toit){
   // ---- parking pavé, murs et massif de l'angle sud-ouest
   Q('pave',1385,1905,zK,0,ys(1385)+5,ys(1905)+5,yJ+3,yJ+3);
   g.box(1385,1905,200,yJ+2.5,-1,4,'pierreBleue');
+  // carport 2 voitures : de l'alignement des murets jusqu'à la pelouse, toiture plate anthracite, sous-face bois
+  { const x0=1385, x1=1905, z0=-525, z1=0, yt=yJ+275;
+    for (const x of [x0+2,x1-17]) for (const z of [z0+32,z1-17]) g.box(x,x+15,195,yt-22,z,z+15,'anthracite');
+    g.box(x0,x1,yt-22,yt,z0,z0+15,'anthracite'); g.box(x0,x1,yt-22,yt,z1-15,z1,'anthracite'); g.box(x0,x0+15,yt-22,yt,z0+15,z1-15,'anthracite'); g.box(x1-15,x1,yt-22,yt,z0+15,z1-15,'anthracite');
+    g.box(x0+15,x1-15,yt-14,yt-8,z0+15,z1-15,'chene',{top:'anthracite'}); }
   mur(1905,-488,2110,-490,30,230,320); mur(2110,-490,2310,-493,30,230,350);
   Q('gravier',1905,2340,zK,-505,ys(1905)+4,ys(2340)+4,ys(1905)+6,ys(2340)+6);
   F('terre',[[1905,yJ+4,-20],[1905,yJ+4,-475],[2300,yJ+20,-478],[2270,yJ+20,-270],[2140,yJ+8,-150],[2020,yJ+4,-60]]);
