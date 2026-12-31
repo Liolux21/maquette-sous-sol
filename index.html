@@ -1045,9 +1045,9 @@ function abords(g,toit){
   const PAN=[[2148,-143],[1367,955],[1422,1560]];
   // pelouses (hors emprise de la maison)
   g.box(575,1385,120,yJ,-510,-20,'herbe',{noBottom:true});
-  // pelouse ouest, découpée autour du bassin (x 1140..1440, z 5..465)
-  F('herbe',[[1009,yJ,-20],[1140,yJ,-20],[1140,yJ,955],[1009,yJ,955]]); F('herbe',[[1140,yJ,-20],[1440,yJ,-20],[1440,yJ,5],[1140,yJ,5]]);
-  F('herbe',[[1140,yJ,465],[1716,yJ,465],[1367,yJ,955],[1140,yJ,955]]); F('herbe',[[1440,yJ,465],[1440,yJ,-20],[1905,yJ,-20],[2148,yJ,-143],[1716,yJ,465]]);
+  // pelouse ouest, découpée autour du bassin (x 1110..1560, z 5..315)
+  F('herbe',[[1009,yJ,-20],[1110,yJ,-20],[1110,yJ,955],[1009,yJ,955]]); F('herbe',[[1110,yJ,-20],[1560,yJ,-20],[1560,yJ,5],[1110,yJ,5]]);
+  F('herbe',[[1110,yJ,315],[1822,yJ,315],[1367,yJ,955],[1110,yJ,955]]); F('herbe',[[1560,yJ,315],[1560,yJ,-20],[1905,yJ,-20],[2148,yJ,-143],[1822,yJ,315]]);
   F('herbe',[[1367,yJ,952],[1422,yJ,1560],[130,yJ,1560],[85,yJ,1431],[-101,yJ,952]]);
   F('herbe',[[-20,yJ,952],[-101,yJ,952],[-188,yJ,728],[-385,yJ,-197],[-397,yJ,-314],[-20,yJ,-24]]);
   // terrains voisins
@@ -1092,7 +1092,7 @@ function abords(g,toit){
         const a=q(k), b=q(k+1); if (a[0]<0||a[0]>1||b[0]<0||b[0]>1) continue; T(P(...a),P(...b)); } };
     rail(352,-28,352,-148,yR+9,92); rail(350,-152,342,-278,227,92); }
   // devant la maison : dallage le long de la façade, banc, bac à plante
-  g.box(568,1140,yJ-20,yJ+4,-175,-20,'pave'); g.box(1009,1140,yJ-20,yJ+4,-20,465,'pave');
+  g.box(568,1140,yJ-20,yJ+4,-175,-20,'pave'); g.box(1009,1110,yJ-20,yJ+4,-20,341,'pave');
   for (const x of [662,784]) { g.box(x,x+5,yJ+4,yJ+48,-72,-68,'anthracite'); g.box(x,x+5,yJ+4,yJ+46,-34,-30,'anthracite'); g.box(x,x+5,yJ+46,yJ+90,-34,-30,'anthracite'); g.box(x,x+5,yJ+44,yJ+48,-72,-30,'anthracite'); }
   for (let k=0;k<4;k++){ g.box(660,791,yJ+48,yJ+50.5,-73+k*10,-66+k*10,'chene'); g.box(660,791,yJ+56+k*9,yJ+62+k*9,-33,-30.5,'chene'); }
   g.box(505,545,yR,yR+75,-75,-35,'anthracite'); touffe(525,yR+75,-55,22,34,'feuillage');
@@ -1129,17 +1129,17 @@ function abords(g,toit){
     for (let k=0;k<13;k++){ const t=k/12.5, x=2190+(1410-2190)*t, z=-120+(975+120)*t; touffe(x,yJ+185,z+20,36,62,k%3?'hetre':'feuillage'); } }
 
   // ---- terrasse, pergola
-  g.box(340,1009,yJ-30,yR,952,1300,'dalleTerrasse',{side:'pierreBleue'}); g.box(1009,1225,yJ-30,yR,465,1300,'dalleTerrasse',{side:'pierreBleue'});
+  g.box(340,1009,yJ-30,yR,952,1300,'dalleTerrasse',{side:'pierreBleue'}); g.box(1009,1225,yJ-30,yR,341,1300,'dalleTerrasse',{side:'pierreBleue'});
   { const x0=400, x1=935, z0=955, z1=1285, yb=yR, yt=yR+262;
     for (const [x,z] of [[x0,z0],[x1-15,z0],[x0,z1-15],[x1-15,z1-15]]) g.box(x,x+15,yb,yt,z,z+15,'anthracite');
     g.box(x0,x1,yt-22,yt,z0,z0+15,'anthracite'); g.box(x0,x1,yt-22,yt,z1-15,z1,'anthracite'); g.box(x0,x0+15,yt-22,yt,z0,z1,'anthracite'); g.box(x1-15,x1,yt-22,yt,z0,z1,'anthracite');
     g.box(x0+15,x1-15,yt-18,yt-14,z0+15,z1-15,'chene',{top:'anthracite'});
     for (const x of [470,560]) g.box(x,x+60,yt-34,yt-24,z1-30,z1-18,'noir'); }
   // piscine creusée : plan d'eau 4,00 x 2,50 m = 10 m², 1,40 m d'eau ; à 3 m de la haie au-dessus du mur (limite du terrain)
-  { const x0=1160,x1=1410,z0=35,z1=435, yE=yJ-12, yF=yE-140;
+  { const x0=1130,x1=1530,z0=35,z1=285, yE=yJ-12, yF=yE-140;
     g.box(x0-12,x1+12,yF-10,yF,z0-12,z1+12,'liner');
     g.box(x0-12,x0,yF,yJ,z0-12,z1+12,'liner'); g.box(x1,x1+12,yF,yJ,z0-12,z1+12,'liner'); g.box(x0,x1,yF,yJ,z0-12,z0,'liner'); g.box(x0,x1,yF,yJ,z1,z1+12,'liner');
-    for (let k=0;k<4;k++) g.box(x0,x1,yF,yE-28-k*28,z1-(k+1)*28,z1-k*28,'liner');
+    for (let k=0;k<4;k++) g.box(x0+k*28,x0+(k+1)*28,yF,yE-28-k*28,z0,z1,'liner');
     F('eauPiscine',[[x0,yE,z0],[x1,yE,z0],[x1,yE,z1],[x0,yE,z1]]);
     for (const [a,b,c,d] of [[x0-20,x1+30,z0-30,z0],[x0-20,x1+30,z1,z1+30],[x0-20,x0,z0,z1],[x1,x1+30,z0,z1]]) g.box(a,b,yJ-3,yJ+4,c,d,'dalleTerrasse'); }
 
