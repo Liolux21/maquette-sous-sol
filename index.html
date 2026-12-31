@@ -1133,14 +1133,12 @@ function abords(g,toit){
     g.box(x0,x1,yt-22,yt,z0,z0+15,'anthracite'); g.box(x0,x1,yt-22,yt,z1-15,z1,'anthracite'); g.box(x0,x0+15,yt-22,yt,z0,z1,'anthracite'); g.box(x1-15,x1,yt-22,yt,z0,z1,'anthracite');
     g.box(x0+15,x1-15,yt-18,yt-14,z0+15,z1-15,'chene',{top:'anthracite'});
     for (const x of [470,560]) g.box(x,x+60,yt-34,yt-24,z1-30,z1-18,'noir'); }
-  // piscine hors-sol, échelle, clôture basse
+  // piscine hors-sol, échelle
   { const x0=1240,x1=1640,z0=110,z1=310,h=106;
     g.box(x0,x1,yJ,yJ+h-14,z0,z1,'piscineBord',{top:'eau'});
     for (const [a,b,c,d] of [[x0-4,x1+4,z0-4,z0+5],[x0-4,x1+4,z1-5,z1+4],[x0-4,x0+5,z0,z1],[x1-5,x1+4,z0,z1]]) g.box(a,b,yJ+h-14,yJ+h,c,d,'blanc');
     for (let k=0;k<=6;k++){ const x=x0+k*(x1-x0)/6; g.tube([x,yJ,z0-22],[x,yJ+h-4,z0-3],2,'blanc',6); }
-    for (const x of [1330,1372]) { g.tube([x,yJ,z1+45],[x,yJ+190,z1],2,'metal',6); } for (let k=1;k<6;k++) g.tube([1330,yJ+k*31,z1+45-k*7.3],[1372,yJ+k*31,z1+45-k*7.3],2,'metal',6);
-    const cl=(xa,za,xb,zb)=>{ const L=Math.hypot(xb-xa,zb-za), n=Math.round(L/14); for (let k=0;k<=n;k++){ const t=k/n, r=k%14===0?2:.7; g.tube([xa+(xb-xa)*t,yJ,za+(zb-za)*t],[xa+(xb-xa)*t,yJ+85,za+(zb-za)*t],r,'anthracite',4); } for (const y of [10,82]) g.tube([xa,yJ+y,za],[xb,yJ+y,zb],1.4,'anthracite',5); };
-    cl(1012,55,1935,55); }
+    for (const x of [1330,1372]) { g.tube([x,yJ,z1+45],[x,yJ+190,z1],2,'metal',6); } for (let k=1;k<6;k++) g.tube([1330,yJ+k*31,z1+45-k*7.3],[1372,yJ+k*31,z1+45-k*7.3],2,'metal',6); }
 
   // ---- limites : haie de thuyas oblique (est), clôture anthracite (nord), arbres
   chaine(HAIE,(a,b,c,d,i)=>{ const L=Math.hypot(c-a,d-b), nx=-(d-b)/L*60, nz=(c-a)/L*60; ob(a+nx,b+nz,c+nx,d+nz,115,i?yJ-20:90,yJ+(i?200:165),'haie'); });
