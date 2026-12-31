@@ -1181,7 +1181,14 @@ function abords(g,toit){
     g.box(px,px+86,py+7,py+67,32,66,'blanc');
     g.cyl('z',[px+32,py+37,66],25,1,'noir',28); g.cyl('z',[px+32,py+37,67],7,.8,'gris clair',20);
     for (let k=-2;k<=2;k++) g.box(px+8,px+56,py+36+k*9,py+37+k*9,67,68.2,'gris clair');
-    g.box(px+66,px+82,py+44,py+58,66,67,'noir'); }
+    g.box(px+66,px+82,py+44,py+58,66,67,'noir');
+    // cache ajouré démontable : façade à 16 cm du ventilateur (env. 60 % de vide), flancs assortis au coffre, arrière ouvert
+    { const a=x0, b=x1, za=28, zb=86, yh=py+78;
+      for (const x of [a,b-4]) { g.box(x,x+4,py,yh,za,za+4,'anthracite'); g.box(x,x+4,py-3,yh,zb-4,zb,'anthracite'); g.box(x,x+4,yh,yh+3,za,zb,'anthracite'); g.box(x,x+4,py-3,py,za,zb,'anthracite'); }
+      g.box(a+4,b-4,yh,yh+3,zb-4,zb,'anthracite');
+      for (let y=py+3;y+4.5<=yh;y+=12) g.box(a+4,b-4,y,y+4.5,zb-2.5,zb,'chene');
+      for (let y=py+3;y+7<=yh;y+=11) for (const x of [a,b-2]) g.box(x,x+2,y,y+7,za+4,zb-4,'chene');
+      for (let z=za+1;z+7<=zb-4;z+=11) g.box(a+4,b-4,yh+1,yh+3,z,z+7,'chene'); } }
   // pas japonais : 4 dalles de 45 cm en quinconce, au ras de la pelouse, entre le chemin pavé (x 1140) et le parking (x 1385)
   for (let k=0;k<4;k++){ const x=1153+k*58, z=-98+(k%2?15:-15); g.box(x,x+45,yJ-4,yJ+0.6,z-22.5,z+22.5,'pierreBleue'); }
   // palissade anthracite (comme au fond du jardin) entre la façade et le carport, portillon sur le chemin pavé (x 1009..1140)
