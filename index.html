@@ -1107,7 +1107,10 @@ function abords(g,toit){
   { const x0=1385, x1=1905, z0=-525, z1=0, yt=yJ+275;
     for (const x of [x0+2,x1-17]) for (const z of [z0+32,z1-17]) g.box(x,x+15,195,yt-22,z,z+15,'anthracite');
     g.box(x0,x1,yt-22,yt,z0,z0+15,'anthracite'); g.box(x0,x1,yt-22,yt,z1-15,z1,'anthracite'); g.box(x0,x0+15,yt-22,yt,z0+15,z1-15,'anthracite'); g.box(x1-15,x1,yt-22,yt,z0+15,z1-15,'anthracite');
-    g.box(x0+15,x1-15,yt-14,yt-8,z0+15,z1-15,'chene',{top:'anthracite'}); }
+    g.box(x0+15,x1-15,yt-14,yt-8,z0+15,z1-15,'chene',{top:'anthracite'});
+    // claustra ajouré côté piscine : lattes horizontales de 7 cm espacées de 4 cm, sur montants anthracite
+    for (let y=yJ+9;y+7<=yt-22;y+=11) g.box(x0+17,x1-17,y,y+7,-8,-5,'chene');
+    for (let k=1;k<4;k++){ const x=x0+17+k*(x1-x0-34)/4; g.box(x-2.5,x+2.5,yJ,yt-22,-13,-8,'anthracite'); } }
   mur(1905,-488,2110,-490,30,230,320); mur(2110,-490,2310,-493,30,230,350);
   Q('gravier',1905,2340,zK,-505,ys(1905)+4,ys(2340)+4,ys(1905)+6,ys(2340)+6);
   F('terre',[[1905,yJ+4,-20],[1905,yJ+4,-475],[2300,yJ+20,-478],[2270,yJ+20,-270],[2140,yJ+8,-150],[2020,yJ+4,-60]]);
