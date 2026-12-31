@@ -153,6 +153,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     </div>
 
     <div>
+      <p class="label">Volet de la piscine</p>
+      <div class="seg seg2" id="volet">
+        <button type="button" data-v="ouvert" aria-pressed="true">Ouvert</button>
+        <button type="button" data-v="ferme" aria-pressed="false">Fermé</button>
+      </div>
+    </div>
+
+    <div>
       <p class="label">Coin du garage</p>
       <div class="seg seg2" id="chauff">
         <button type="button" data-v="cuve" aria-pressed="false">Cuve à mazout</button>
@@ -370,7 +378,7 @@ const MATS = {
   haie:    { color:[0.23,0.37,0.19] },
   feuillage:{ color:[0.33,0.46,0.22] }, feuillageClair:{ color:[0.52,0.62,0.33] }, graminee:{ color:[0.55,0.62,0.36] },
   lavande: { color:[0.45,0.38,0.64] }, fleur:{ color:[0.60,0.25,0.30] }, hetre:{ color:[0.42,0.22,0.20] }, paillis:{ color:[0.40,0.31,0.26] },
-  liner:{ color:[0.58,0.70,0.76] }, eauPiscine:{ color:[0.20,0.52,0.68], alpha:0.5 },
+  volet:{ color:[0.60,0.62,0.64] }, liner:{ color:[0.58,0.70,0.76] }, eauPiscine:{ color:[0.20,0.52,0.68], alpha:0.5 },
   asphalte:{ color:[0.33,0.33,0.34] },
   terre:   { color:[0.23,0.18,0.14] },
   anthracite:{ color:[0.21,0.22,0.24] },
@@ -613,6 +621,7 @@ const POELE = {
   baies:  { box:[928,978,886,934], ecran:[934,972,884.6,886], tuyau:[953,920], sortie:150 },              // dans le coin à gauche des baies (vu de l'intérieur)
 };
 RDC.poele = 'actuel';
+const PISCINE = { volet:'ouvert' };
 const rdcInt = () => RDC.projet ? RDC.intProjet : RDC.int;
 const ETAGE = {
   ext: [
@@ -1136,13 +1145,30 @@ function abords(g,toit){
     g.box(x0+15,x1-15,yt-18,yt-14,z0+15,z1-15,'chene',{top:'anthracite'});
     for (const x of [470,560]) g.box(x,x+60,yt-34,yt-24,z1-30,z1-18,'noir'); }
   // piscine creusée : plan d'eau 3,40 x 2,20 m = 7,5 m², margelle contre la terrasse, 1,40 m d'eau ; à 3 m de la haie au-dessus du mur (limite du terrain)
-  { const x0=1170,x1=1510,z0=91,z1=311, yE=yJ-12, yF=yE-140;
+  { const x0=1170,x1=1510,z0=91,z1=311, yE=yJ-8, yF=yE-140;
     g.box(x0-12,x1+12,yF-10,yF,z0-12,z1+12,'liner');
     g.box(x0-12,x0,yF,yJ,z0-12,z1+12,'liner'); g.box(x1,x1+12,yF,yJ,z0-12,z1+12,'liner'); g.box(x0,x1,yF,yJ,z0-12,z0,'liner'); g.box(x0,x1,yF,yJ,z1,z1+12,'liner');
     for (let k=0;k<4;k++) g.box(x0+k*30,x0+(k+1)*30,yF,yE-28-k*28,z0,z0+75,'liner');   // escalier (75 cm) côté carport
     g.box(x0,x0+120,yF,yE-25,z0+75,z1,'liner');                                             // plage immergée 1,45 x 1,20 m sous 25 cm d'eau, côté terrasse
     F('eauPiscine',[[x0,yE,z0],[x1,yE,z0],[x1,yE,z1],[x0,yE,z1]]);
-    for (const [a,b,c,d] of [[x0-30,x1+30,z0-30,z0],[x0-30,x1+30,z1,z1+30],[x0-30,x0,z0,z1],[x1,x1+30,z0,z1]]) g.box(a,b,yJ-3,yJ+4,c,d,'dalleTerrasse'); }
+    for (const [a,b,c,d] of [[x0-30,x1+30,z0-30,z0],[x0-30,x1+30,z1,z1+30],[x0-30,x0,z0,z1],[x1,x1+30,z0,z1]]) g.box(a,b,yJ-3,yR,c,d,'dalleTerrasse');
+    // plage dallée au niveau de la terrasse, jusqu'au local technique, bordure en pierre bleue au ras de la pelouse
+    for (const [a,b,c,d] of [[x0-30,1640,0,z0-30],[x1+30,1640,z0-30,441],[1225,x1+30,z1+30,441],[1640,1709,0,83],[1640,1817,83,173]]) g.box(a,b,yJ-5,yR,c,d,'dalleTerrasse',{side:'pierreBleue'});
+    F('dalleTerrasse',[[1640,yR,173],[1833,yR,173],[1632,yR,441]]); F('dalleTerrasse',[[1817,yR,83],[1900,yR,83],[1833,yR,173],[1817,yR,173]]);   // jusqu'au muret, sans triangle de pelouse isolé
+    for (const [a,b,c,d] of [[1225,1628,441,453]]) g.box(a,b,yJ-5,yJ+.8,c,d,'pierreBleue');
+    // skimmer (paroi côté terrasse) avec sa trappe dans la margelle, deux buses de refoulement en face
+    g.box(1312,1340,yE-11,yE+6,z1-1.2,z1,'blanc'); g.box(1315,1337,yE-8,yE+3.5,z1-1.6,z1-1.2,'noir');
+    g.box(1315,1337,yR,yR+.5,z1+4,z1+26,'blanc');
+    for (const x of [1340,1450]) { g.cyl('z',[x,yE-45,z0],4,1.2,'blanc',16); g.cyl('z',[x,yE-45,z0+1.2],1.6,.4,'noir',10); }
+    // volet roulant hors-sol : coffre-banc côté haie, lames flottantes
+    g.box(x1+34,x1+84,yR,yR+42,z0-6,z1+6,'anthracite');
+    for (let k=0;k<5;k++) g.box(x1+34+k*10,x1+43+k*10,yR+42,yR+44.5,z0-8,z1+8,'chene');
+    const xv=PISCINE.volet==='ferme' ? x0+2 : x1-14;
+    for (let x=x1-7;x>=xv;x-=8) g.box(x,x+7.4,yE-.5,yE+1.6,z0+2,z1-2,'volet');
+    g.box(x1+18,x1+34,yR+.2,yR+2,z0+2,z1-2,'volet');
+    // douche contre la palissade, près des marches
+    g.box(1172,1234,yR,yR+2,2,56,'chene'); g.box(1196,1210,yR+2,yR+214,3,11,'anthracite'); g.box(1200,1206,yR+208,yR+211,11,36,'inox');
+    g.cyl('y',[1203,yR+206,34],10,1.6,'inox',24); g.cyl('z',[1203,yR+110,11],3,4,'inox',14); g.cyl('z',[1203,yR+32,11],2,7,'inox',12); }
 
   // local technique piscine : coffre ventilé (pompe, filtre, coffret électrique) au bout du claustra, pompe à chaleur à l'air libre dessus
   { const x0=1713,x1=1813,z0=8,z1=75,y0=yJ+6,y1=yJ+106;
@@ -1187,7 +1213,7 @@ function buildScene(opts){
 
   // terrain et sol
   if (idx===0) g.box(-1600,2600,-4,-3,-1600,2550,'terrain',{noBottom:true});
-  else abords(g, idx===4 || (idx===3 && opts.plafond && !opts.enPlan));
+  else PISCINE.volet = opts.volet || 'ouvert', abords(g, idx===4 || (idx===3 && opts.plafond && !opts.enPlan));
   g.box(-20,1009,-15,0,-20,952,'sol',{side:'coupe',noBottom:true});
 
   // niveaux supérieurs
@@ -2017,7 +2043,7 @@ const S = {
   orbit:{ t:[495,40,466], yaw:-0.42, pitch:0.86, dist:1700 },
   plan:{ x:495, z:466, scale:0.5 },
   visite:{ x:154, z:880, yaw:0, pitch:-0.05 },
-  opts:{ plafond:false, mursBas:false, cotes:true, etiq:true, plaques:true, vmc:true, fauxPlafond:true, chaufferie:'pac', niveau:'maison', rdcPlan:'actuel', poele:'actuel' },
+  opts:{ plafond:false, mursBas:false, cotes:true, etiq:true, plaques:true, vmc:true, fauxPlafond:true, chaufferie:'pac', niveau:'maison', rdcPlan:'actuel', poele:'actuel', volet:'ouvert' },
   measure:{ on:false, pts:[] },
   W:1, H:1, dpr:1, vp:null,
 };
@@ -2285,6 +2311,12 @@ document.getElementById('rdcplan').addEventListener('click',e=>{
     for (const x of document.querySelectorAll('#chauff button')) x.setAttribute('aria-pressed',String(x.dataset.v==='pac'));
   }
   nomChaufferie(); renderChips(); rebuild();
+});
+document.getElementById('volet').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  S.opts.volet=b.dataset.v;
+  for (const x of document.querySelectorAll('#volet button')) x.setAttribute('aria-pressed',String(x===b));
+  rebuild();
 });
 document.getElementById('poele').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
