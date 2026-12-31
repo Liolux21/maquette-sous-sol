@@ -1145,12 +1145,12 @@ function abords(g,toit){
     for (const [a,b,c,d] of [[x0-30,x1+30,z0-30,z0],[x0-30,x1+30,z1,z1+30],[x0-30,x0,z0,z1],[x1,x1+30,z0,z1]]) g.box(a,b,yJ-3,yJ+4,c,d,'dalleTerrasse'); }
 
   // local technique piscine : coffre ventilé (pompe, filtre, coffret électrique) au bout du claustra, pompe à chaleur à l'air libre dessus
-  { const x0=1765,x1=1885,z0=8,z1=75,y0=yJ+6,y1=yJ+106;
-    g.box(x0-8,x1+8,yJ-10,y0,z0-6,z1+12,'beton');
+  { const x0=1713,x1=1813,z0=8,z1=75,y0=yJ+6,y1=yJ+106;
+    g.box(x0-4,x1+4,yJ-10,y0,z0-4,z1+8,'beton');
     g.box(x0,x1,y0,y1,z0,z1,'anthracite'); g.box(x0-3,x1+3,y1,y1+4,z0-3,z1+4,'anthracite');
-    for (let y=y0+4;y+7<=y1-2;y+=11){ g.box(x0+1,x0+59,y,y+7,z1,z1+2.5,'chene'); g.box(x0+61,x1-1,y,y+7,z1,z1+2.5,'chene'); g.box(x0-2.5,x0,y,y+7,z0+1,z1,'chene'); }   // portes et flanc en lattes
-    for (const x of [x0+53,x0+64]) g.box(x,x+3,y0+48,y0+66,z1+2.5,z1+5,'inox');
-    const px=x0+17, py=y1+4;                                                              // PAC 86 x 34 x 60 cm sur plots antivibratiles
+    for (let y=y0+4;y+7<=y1-2;y+=11){ g.box(x0+1,x0+49,y,y+7,z1,z1+2.5,'chene'); g.box(x0+51,x1-1,y,y+7,z1,z1+2.5,'chene'); g.box(x0-2.5,x0,y,y+7,z0+1,z1,'chene'); }   // portes et flanc en lattes
+    for (const x of [x0+43,x0+54]) g.box(x,x+3,y0+48,y0+66,z1+2.5,z1+5,'inox');
+    const px=x0+7, py=y1+4;                                                              // PAC 86 x 34 x 60 cm sur plots antivibratiles
     for (const x of [px+8,px+72]) g.box(x,x+6,py,py+7,30,68,'noir');
     g.box(px,px+86,py+7,py+67,32,66,'blanc');
     g.cyl('z',[px+32,py+37,66],25,1,'noir',28); g.cyl('z',[px+32,py+37,67],7,.8,'gris clair',20);
